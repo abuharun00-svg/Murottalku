@@ -1,0 +1,2753 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="docTitle">MurottalKu - Platform Murottal Al-Qur'an Digital</title>
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Cpath d='M32 14L48 22V42L32 50L16 42V22L32 14Z' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23fbbf24'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            arabic: ['"Amiri"', 'serif'],
+          },
+          colors: {
+            brand: {
+              primary: 'var(--color-primary)',
+              accent: 'var(--color-accent)',
+              bg: 'var(--color-bg)',
+              card: 'var(--color-card)',
+              text: 'var(--color-text)',
+              btn: 'var(--color-btn)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --color-primary: #059669;
+      --color-accent: #d97706;
+      --color-bg: #f8fafc;
+      --color-card: #ffffff;
+      --color-text: #0f172a;
+      --color-btn: #059669;
+    }
+
+    html.dark {
+      --color-bg: #0b1120;
+      --color-card: #111827;
+      --color-text: #f1f5f9;
+    }
+
+    body {
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .arabic-text {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].audio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].audio-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+    }
+    input[type="range"].audio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 14px;
+      width: 14px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      margin-top: -4px;
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.8);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].audio-slider:hover::-webkit-slider-thumb {
+      transform: scale(1.2);
+    }
+
+    /* Islamic Subtle Pattern Overlay */
+    .islamic-pattern {
+      background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.12) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+
+    .equalizer-bar {
+      animation: eqPulse 0.8s ease-in-out infinite alternate;
+    }
+    .equalizer-bar:nth-child(2) { animation-delay: 0.2s; }
+    .equalizer-bar:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes eqPulse {
+      0% { height: 4px; }
+      100% { height: 16px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-28 selection:bg-emerald-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/70 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo & Title -->
+      <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="navigateTo('home')">
+        <div id="headerLogoWrapper" class="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-md overflow-hidden" style="background-color: var(--color-primary);">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/>
+            <circle cx="12" cy="12" r="3" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="headerAppName" class="font-extrabold text-lg sm:text-xl tracking-tight leading-none">MurottalKu</h1>
+          <p id="headerTagline" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 hidden sm:block">Lantunan Al-Qur'an Penyejuk Hati</p>
+        </div>
+      </div>
+
+      <!-- Quick Search Bar (Desktop) -->
+      <div class="hidden md:flex items-center flex-1 max-w-md mx-4 relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5"></i>
+        <input
+          id="globalSearchInput"
+          type="text"
+          placeholder="Cari surah (cth: Al-Kahfi, 18, Pembukaan) atau qari..."
+          class="w-full pl-10 pr-4 py-2 text-sm rounded-full bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition-all"
+          oninput="handleGlobalSearch(this.value)"
+        />
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2">
+        <!-- Active Qari Quick Selector -->
+        <div class="hidden lg:flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full text-xs font-medium">
+          <i data-lucide="mic" class="w-3.5 h-3.5" style="color: var(--color-primary);"></i>
+          <select id="headerQariSelect" onchange="changeActiveQari(this.value)" class="bg-transparent outline-none max-w-[160px] truncate cursor-pointer dark:text-slate-200"></select>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleDarkMode()" title="Ganti Mode Terang/Gelap" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+          <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Admin Panel Button -->
+        <button onclick="navigateTo('admin')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white shadow-sm hover:opacity-95 transition-all" style="background-color: var(--color-btn);">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Panel Admin</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="border-t border-slate-200/60 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60 overflow-x-auto no-scrollbar">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 sm:gap-2 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap">
+        <button data-nav="home" onclick="navigateTo('home')" class="nav-btn px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all">
+          <i data-lucide="home" class="w-4 h-4"></i> Beranda
+        </button>
+        <button data-nav="surahs" onclick="navigateTo('surahs')" class="nav-btn px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all">
+          <i data-lucide="book-open" class="w-4 h-4"></i> 114 Surah
+        </button>
+        <button data-nav="qaris" onclick="navigateTo('qaris')" class="nav-btn px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all">
+          <i data-lucide="users" class="w-4 h-4"></i> Daftar Qari
+        </button>
+        <button data-nav="favorites" onclick="navigateTo('favorites')" class="nav-btn px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all">
+          <i data-lucide="heart" class="w-4 h-4"></i> Favorit
+          <span id="favCountBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400">0</span>
+        </button>
+        <button data-nav="playlists" onclick="navigateTo('playlists')" class="nav-btn px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all">
+          <i data-lucide="list-music" class="w-4 h-4"></i> Playlist Saya
+        </button>
+        <button data-nav="history" onclick="navigateTo('history')" class="nav-btn px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all">
+          <i data-lucide="history" class="w-4 h-4"></i> Riwayat
+        </button>
+        <button data-nav="about" onclick="navigateTo('about')" class="nav-btn px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all">
+          <i data-lucide="info" class="w-4 h-4"></i> Tentang
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Mobile Search Bar -->
+  <div class="md:hidden px-4 pt-3">
+    <div class="relative">
+      <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+      <input
+        id="mobileSearchInput"
+        type="text"
+        placeholder="Cari surah atau nama qari..."
+        class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none"
+        oninput="handleGlobalSearch(this.value)"
+      />
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main id="mainView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Dynamic Page Content Injected Here -->
+  </main>
+
+  <!-- Surah Detail Modal -->
+  <div id="surahModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative animate-fadeIn">
+      <button onclick="closeSurahModal()" class="absolute top-4 right-4 p-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div id="surahModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Add to Playlist Modal -->
+  <div id="playlistModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full shadow-2xl p-6 relative">
+      <button onclick="closePlaylistModal()" class="absolute top-4 right-4 p-2 rounded-full bg-slate-100 dark:bg-slate-800">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <h3 class="text-lg font-bold mb-1">Tambahkan ke Playlist</h3>
+      <p id="playlistModalSub" class="text-xs text-slate-500 mb-4"></p>
+      <div id="playlistModalList" class="space-y-2 max-h-60 overflow-y-auto mb-4"></div>
+      <div class="flex gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <input id="quickNewPlaylistName" type="text" placeholder="Nama playlist baru..." class="flex-1 px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+        <button onclick="createAndAddPlaylist()" class="px-4 py-2 rounded-xl text-sm font-semibold text-white" style="background-color: var(--color-btn);">Buat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Replacement for window.confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full shadow-2xl p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-900/30 text-rose-600 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 id="confirmTitle" class="text-lg font-bold mb-1">Konfirmasi</h3>
+      <p id="confirmMessage" class="text-sm text-slate-500 dark:text-slate-400 mb-5"></p>
+      <div class="flex gap-3 justify-center">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm">Batal</button>
+        <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-sm">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Persistent Sticky Audio Player -->
+  <div id="persistentPlayer" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] transition-all">
+    <!-- Top Thin Progress Bar -->
+    <div class="max-w-7xl mx-auto px-4 pt-2">
+      <div class="flex items-center gap-3 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+        <span id="playerCurrentTime" class="w-10 text-right tabular-nums">00:00</span>
+        <input id="playerProgress" type="range" min="0" max="100" value="0" step="0.1" class="audio-slider flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full" oninput="seekAudio(this.value)" />
+        <span id="playerDuration" class="w-10 tabular-nums">00:00</span>
+      </div>
+    </div>
+
+    <!-- Main Player Controls -->
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <!-- Track Info -->
+      <div class="flex items-center gap-3 min-w-0 flex-1 sm:flex-initial sm:w-1/3">
+        <div id="playerArt" class="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-sm relative overflow-hidden" style="background-color: var(--color-primary);">
+          <span id="playerSurahNum">1</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h4 id="playerSurahName" class="font-bold text-sm truncate">Al-Fatihah</h4>
+            <span id="playerArabicName" class="arabic-text text-base font-bold text-emerald-600 dark:text-emerald-400 hidden sm:inline">الفاتحة</span>
+          </div>
+          <p id="playerQariName" class="text-xs text-slate-500 dark:text-slate-400 truncate">Syaikh Mishary Rashid Alafasy</p>
+        </div>
+      </div>
+
+      <!-- Center Transport Buttons -->
+      <div class="flex items-center gap-2 sm:gap-4">
+        <button id="btnShuffle" onclick="toggleShuffle()" title="Acak" class="hidden sm:flex p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
+          <i data-lucide="shuffle" class="w-4 h-4"></i>
+        </button>
+        <button onclick="playPrevious()" title="Surah Sebelumnya" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i data-lucide="skip-back" class="w-5 h-5"></i>
+        </button>
+        <button id="btnPlayPause" onclick="togglePlayPause()" title="Putar / Jeda" class="w-11 h-11 rounded-full text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-all" style="background-color: var(--color-btn);">
+          <i id="playPauseIcon" data-lucide="play" class="w-5 h-5 fill-current"></i>
+        </button>
+        <button onclick="playNext()" title="Surah Berikutnya" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i data-lucide="skip-forward" class="w-5 h-5"></i>
+        </button>
+        <button id="btnRepeat" onclick="cycleRepeatMode()" title="Mode Ulang" class="hidden sm:flex p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors relative">
+          <i id="repeatIcon" data-lucide="repeat" class="w-4 h-4"></i>
+          <span id="repeatOneBadge" class="hidden absolute -top-0.5 -right-0.5 text-[9px] font-extrabold bg-emerald-600 text-white rounded-full w-3.5 h-3.5 flex items-center justify-center">1</span>
+        </button>
+      </div>
+
+      <!-- Right Extra Controls (Speed, Volume, Fav) -->
+      <div class="hidden md:flex items-center justify-end gap-3 w-1/3">
+        <button onclick="cyclePlaybackSpeed()" id="btnSpeed" title="Kecepatan Audio" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700">
+          1x
+        </button>
+        <button onclick="toggleCurrentFavorite()" id="btnPlayerFav" title="Favoritkan" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="heart" class="w-4 h-4"></i>
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleMute()" class="p-1.5 text-slate-500 hover:text-slate-800 dark:hover:text-white">
+            <i id="volumeIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+          <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="1" class="audio-slider w-20 h-1 bg-slate-200 dark:bg-slate-700 rounded-full" oninput="setVolume(this.value)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden HTML5 Audio Element -->
+  <audio id="audioEngine" preload="metadata"></audio>
+
+  <script>
+    /*************************************************************************
+     * 1. COMPLETE 114 SURAHS DATA (Nomor, Latin, Arab, Arti, Ayat, Wahyu, Info)
+     *************************************************************************/
+    const DEFAULT_SURAHS = [
+      { number: 1, name: "Al-Fatihah", arabic: "الفاتحة", meaning: "Pembukaan", verses: 7, type: "Makkiyah", desc: "Ummul Qur'an (Induk Al-Qur'an), surah pertama yang wajib dibaca dalam setiap rakaat shalat." },
+      { number: 2, name: "Al-Baqarah", arabic: "البقرة", meaning: "Sapi Betina", verses: 286, type: "Madaniyah", desc: "Surah terpanjang dalam Al-Qur'an yang memuat hukum syariat, kisah Bani Israil, dan Ayat Kursi." },
+      { number: 3, name: "Ali 'Imran", arabic: "آل عمران", meaning: "Keluarga Imran", verses: 200, type: "Madaniyah", desc: "Mengisahkan keluarga Imran, kelahiran Nabi Isa AS, serta pelajaran dari Perang Uhud." },
+      { number: 4, name: "An-Nisa'", arabic: "النساء", meaning: "Wanita", verses: 176, type: "Madaniyah", desc: "Membahas hukum keluarga, hak-hak wanita, warisan, dan keadilan sosial." },
+      { number: 5, name: "Al-Ma'idah", arabic: "المائدة", meaning: "Hidangan", verses: 120, type: "Madaniyah", desc: "Berisi hukum halal-haram makanan, penyempurnaan agama Islam, dan kisah hidangan Nabi Isa." },
+      { number: 6, name: "Al-An'am", arabic: "الأنعام", meaning: "Binatang Ternak", verses: 165, type: "Makkiyah", desc: "Menegaskan pokok-pokok akidah tauhid dan bantahan terhadap kemusyrikan." },
+      { number: 7, name: "Al-A'raf", arabic: "الأعراف", meaning: "Tempat Tertinggi", verses: 206, type: "Makkiyah", desc: "Mengisahkan para nabi terdahulu dan keadaan penghuni Al-A'raf di hari kiamat." },
+      { number: 8, name: "Al-Anfal", arabic: "الأنفال", meaning: "Harta Rampasan Perang", verses: 75, type: "Madaniyah", desc: "Menjelaskan peristiwa Perang Badar dan etika peperangan dalam Islam." },
+      { number: 9, name: "At-Taubah", arabic: "التوبة", meaning: "Pengampunan", verses: 129, type: "Madaniyah", desc: "Satu-satunya surah yang tidak diawali dengan Basmalah, membahas taubat dan ketegasan iman." },
+      { number: 10, name: "Yunus", arabic: "يونس", meaning: "Nabi Yunus", verses: 109, type: "Makkiyah", desc: "Mengisahkan kaum Nabi Yunus AS yang beriman sehingga diselamatkan dari azab." },
+      { number: 11, name: "Hud", arabic: "هود", meaning: "Nabi Hud", verses: 123, type: "Makkiyah", desc: "Kisah keteguhan para rasul seperti Nabi Nuh, Hud, Shaleh, Ibrahim, Luth, dan Syu'aib." },
+      { number: 12, name: "Yusuf", arabic: "يوسف", meaning: "Nabi Yusuf", verses: 111, type: "Makkiyah", desc: "Ahsanul Qashash (sebaik-baik kisah) tentang kesabaran dan kemuliaan Nabi Yusuf AS." },
+      { number: 13, name: "Ar-Ra'd", arabic: "الرعد", meaning: "Guruh", verses: 43, type: "Madaniyah", desc: "Menunjukkan tanda-tanda kekuasaan Allah di alam semesta serta ketenangan hati dengan dzikir." },
+      { number: 14, name: "Ibrahim", arabic: "إبراهيم", meaning: "Nabi Ibrahim", verses: 52, type: "Makkiyah", desc: "Memuat doa-doa Nabi Ibrahim AS untuk negeri Makkah dan keturunannya." },
+      { number: 15, name: "Al-Hijr", arabic: "الحجر", meaning: "Negeri Hijr", verses: 99, type: "Makkiyah", desc: "Jaminan Allah SWT dalam menjaga kemurnian Al-Qur'an sepanjang masa." },
+      { number: 16, name: "An-Nahl", arabic: "النحل", meaning: "Lebah", verses: 128, type: "Makkiyah", desc: "Disebut juga surah An-Ni'am karena menyebutkan beragam nikmat Allah bagi manusia." },
+      { number: 17, name: "Al-Isra'", arabic: "الإسراء", meaning: "Perjalanan Malam", verses: 111, type: "Makkiyah", desc: "Mengisahkan peristiwa Isra' Nabi Muhammad SAW serta adab berbakti kepada orang tua." },
+      { number: 18, name: "Al-Kahfi", arabic: "الكهف", meaning: "Gua", verses: 110, type: "Makkiyah", desc: "Dianjurkan dibaca setiap hari Jumat; berisi kisah Ashabul Kahfi, Nabi Musa & Khidir, dan Dzulqarnain." },
+      { number: 19, name: "Maryam", arabic: "مريم", meaning: "Maryam", verses: 98, type: "Makkiyah", desc: "Mengisahkan kelahiran Nabi Yahya AS dan mukjizat kelahiran Nabi Isa AS dari Maryam." },
+      { number: 20, name: "Taha", arabic: "طه", meaning: "Taha", verses: 135, type: "Makkiyah", desc: "Kisah perjuangan Nabi Musa AS menghadapi Fir'aun dan ketenangan hati melalui wahyu." },
+      { number: 21, name: "Al-Anbiya'", arabic: "الأنبياء", meaning: "Para Nabi", verses: 112, type: "Makkiyah", desc: "Rangkaian kisah para nabi dan penegasan bahwa Nabi Muhammad diutus sebagai rahmat semesta alam." },
+      { number: 22, name: "Al-Hajj", arabic: "الحج", meaning: "Haji", verses: 78, type: "Madaniyah", desc: "Menjelaskan syariat ibadah haji, kurban, dan pengagungan syiar-syiar Allah." },
+      { number: 23, name: "Al-Mu'minun", arabic: "المؤمنون", meaning: "Orang-Orang Mukmin", verses: 118, type: "Makkiyah", desc: "Menjelaskan sifat-sifat orang beriman yang beruntung dan proses penciptaan manusia." },
+      { number: 24, name: "An-Nur", arabic: "النور", meaning: "Cahaya", verses: 64, type: "Madaniyah", desc: "Mengatur adab pergaulan, menjaga pandangan, dan perumpamaan cahaya petunjuk Allah." },
+      { number: 25, name: "Al-Furqan", arabic: "الفرقان", meaning: "Pembeda", verses: 77, type: "Makkiyah", desc: "Sifat-sifat 'Ibadurrahman (hamba-hamba Allah Yang Maha Pengasih)." },
+      { number: 26, name: "Asy-Syu'ara'", arabic: "الشعراء", meaning: "Para Penyair", verses: 227, type: "Makkiyah", desc: "Kisah dakwah para nabi dan perbedaan antara wahyu Al-Qur'an dengan syair." },
+      { number: 27, name: "An-Naml", arabic: "النمل", meaning: "Semut", verses: 93, type: "Makkiyah", desc: "Kisah Nabi Sulaiman AS dengan pasukan semut, burung Hud-hud, dan Ratu Balqis." },
+      { number: 28, name: "Al-Qashash", arabic: "القصص", meaning: "Kisah-Kisah", verses: 88, type: "Makkiyah", desc: "Kisah masa kecil hingga kenabian Musa AS serta pelajaran dari kesombongan Qarun." },
+      { number: 29, name: "Al-'Ankabut", arabic: "العنكبوت", meaning: "Laba-Laba", verses: 69, type: "Makkiyah", desc: "Ujian keimanan dan perumpamaan rapuhnya sandaran selain kepada Allah." },
+      { number: 30, name: "Ar-Rum", arabic: "الروم", meaning: "Bangsa Romawi", verses: 60, type: "Makkiyah", desc: "Nubuat kemenangan Romawi serta tanda kebesaran Allah dalam penciptaan pasangan hidup." },
+      { number: 31, name: "Luqman", arabic: "لقمان", meaning: "Luqman", verses: 34, type: "Makkiyah", desc: "Nasihat bijak Luqman Al-Hakim kepada anaknya tentang tauhid, akhlak, dan shalat." },
+      { number: 32, name: "As-Sajdah", arabic: "السجدة", meaning: "Sujud", verses: 30, type: "Makkiyah", desc: "Surah yang biasa dibaca Rasulullah SAW pada shalat Subuh hari Jumat." },
+      { number: 33, name: "Al-Ahzab", arabic: "الأحزاب", meaning: "Golongan yang Bersekutu", verses: 73, type: "Madaniyah", desc: "Peristiwa Perang Khandaq dan keteladanan agung Rasulullah SAW (Uswatun Hasanah)." },
+      { number: 34, name: "Saba'", arabic: "سبأ", meaning: "Kaum Saba'", verses: 54, type: "Makkiyah", desc: "Kisah kemakmuran negeri Saba' dan pentingnya bersyukur atas nikmat Allah." },
+      { number: 35, name: "Fathir", arabic: "فاطر", meaning: "Pencipta", verses: 45, type: "Makkiyah", desc: "Keagungan Allah sebagai Pencipta langit dan bumi serta kemuliaan ahli ilmu." },
+      { number: 36, name: "Yasin", arabic: "يس", meaning: "Yasin", verses: 83, type: "Makkiyah", desc: "Jantung Al-Qur'an, menegaskan kebenaran risalah kenabian dan hari kebangkitan." },
+      { number: 37, name: "Ash-Shaffat", arabic: "الصافات", meaning: "Barisan-Barisan", verses: 182, type: "Makkiyah", desc: "Kisah pengorbanan Nabi Ibrahim AS dan ketaatan Nabi Ismail AS." },
+      { number: 38, name: "Shad", arabic: "ص", meaning: "Shad", verses: 88, type: "Makkiyah", desc: "Kisah Nabi Dawud AS, Nabi Sulaiman AS, dan kesabaran Nabi Ayyub AS." },
+      { number: 39, name: "Az-Zumar", arabic: "الزمر", meaning: "Rombongan", verses: 75, type: "Makkiyah", desc: "Seruan keikhlasan dalam beribadah dan luasnya rahmat ampunan Allah." },
+      { number: 40, name: "Ghafir", arabic: "غافر", meaning: "Yang Mengampuni", verses: 85, type: "Makkiyah", desc: "Perintah berdoa kepada Allah dan kisah seorang mukmin dari keluarga Fir'aun." },
+      { number: 41, name: "Fushshilat", arabic: "فصلت", meaning: "Yang Dijelaskan", verses: 54, type: "Makkiyah", desc: "Keindahan susunan ayat-ayat Al-Qur'an dan perintah membalas keburukan dengan kebaikan." },
+      { number: 42, name: "Asy-Syura", arabic: "الشورى", meaning: "Musyawarah", verses: 53, type: "Makkiyah", desc: "Prinsip musyawarah dalam urusan umat dan persatuan risalah para nabi." },
+      { number: 43, name: "Az-Zukhruf", arabic: "الزخرف", meaning: "Perhiasan", verses: 89, type: "Makkiyah", desc: "Kemewahan dunia hanyalah sementara dibanding kenikmatan akhirat bagi orang bertakwa." },
+      { number: 44, name: "Ad-Dukhan", arabic: "الدخان", meaning: "Kabut", verses: 59, type: "Makkiyah", desc: "Keberkahan malam diturunkannya Al-Qur'an (Lailatul Qadar)." },
+      { number: 45, name: "Al-Jatsiyah", arabic: "الجاثية", meaning: "Yang Berlutut", verses: 37, type: "Makkiyah", desc: "Gambaran seluruh umat manusia berlutut menanti catatan amal pada hari kiamat." },
+      { number: 46, name: "Al-Ahqaf", arabic: "الأحقاف", meaning: "Bukit-Bukit Pasir", verses: 35, type: "Makkiyah", desc: "Wasiat berbuat baik kepada kedua orang tua dan kisah sekelompok jin yang mendengarkan Al-Qur'an." },
+      { number: 47, name: "Muhammad", arabic: "محمد", meaning: "Nabi Muhammad", verses: 38, type: "Madaniyah", desc: "Perjuangan membela agama Allah dan perintah mentadabburi Al-Qur'an." },
+      { number: 48, name: "Al-Fath", arabic: "الفتح", meaning: "Kemenangan", verses: 29, type: "Madaniyah", desc: "Kabar gembira kemenangan nyata pasca Perjanjian Hudaibiyah." },
+      { number: 49, name: "Al-Hujurat", arabic: "الحجرات", meaning: "Kamar-Kamar", verses: 18, type: "Madaniyah", desc: "Etika sosial Islam: tabayyun, larangan ghibah, prasangka buruk, dan persaudaraan mukmin." },
+      { number: 50, name: "Qaf", arabic: "ق", meaning: "Qaf", verses: 45, type: "Makkiyah", desc: "Pengawasan malaikat Raqib dan Atid atas setiap ucapan manusia." },
+      { number: 51, name: "Adz-Dzariyat", arabic: "الذاريات", meaning: "Angin yang Menerbangkan", verses: 60, type: "Makkiyah", desc: "Tujuan utama penciptaan jin dan manusia yaitu untuk beribadah kepada Allah." },
+      { number: 52, name: "Ath-Thur", arabic: "الطور", meaning: "Bukit Thur", verses: 49, type: "Makkiyah", desc: "Sumpah Allah demi Bukit Thur dan kenikmatan surga bagi orang-orang bertakwa." },
+      { number: 53, name: "An-Najm", arabic: "النجم", meaning: "Bintang", verses: 62, type: "Makkiyah", desc: "Peristiwa Sidratul Muntaha saat Mi'raj dan kebenaran wahyu Nabi Muhammad SAW." },
+      { number: 54, name: "Al-Qamar", arabic: "القمر", meaning: "Bulan", verses: 55, type: "Makkiyah", desc: "Mukjizat terbelahnya bulan dan kemudahan Al-Qur'an untuk dipelajari." },
+      { number: 55, name: "Ar-Rahman", arabic: "الرحمن", meaning: "Yang Maha Pengasih", verses: 78, type: "Madaniyah", desc: "Pengantin Al-Qur'an yang mengulang ayat 'Maka nikmat Tuhanmu yang manakah yang kamu dustakan?'." },
+      { number: 56, name: "Al-Waqi'ah", arabic: "الواقعة", meaning: "Hari Kiamat", verses: 96, type: "Makkiyah", desc: "Terbaginya manusia menjadi tiga golongan di akhirat dan keutamaan membaca surah ini." },
+      { number: 57, name: "Al-Hadid", arabic: "الحديد", meaning: "Besi", verses: 29, type: "Madaniyah", desc: "Anjuran berinfak di jalan Allah dan manfaat besi bagi kehidupan manusia." },
+      { number: 58, name: "Al-Mujadilah", arabic: "المجادلة", meaning: "Wanita yang Mengajukan Gugatan", verses: 22, type: "Madaniyah", desc: "Keluasan ilmu Allah yang mendengar setiap bisikan dan etika dalam majelis." },
+      { number: 59, name: "Al-Hasyr", arabic: "الحشر", meaning: "Pengusiran", verses: 24, type: "Madaniyah", desc: "Memuat ayat-ayat agung tentang Asmaul Husna di bagian akhir surah." },
+      { number: 60, name: "Al-Mumtahanah", arabic: "الممتحنة", meaning: "Wanita yang Diuji", verses: 13, type: "Madaniyah", desc: "Pedoman hubungan sosial dan keadilan terhadap sesama manusia." },
+      { number: 61, name: "Ash-Shaff", arabic: "الصف", meaning: "Barisan", verses: 14, type: "Madaniyah", desc: "Pentingnya keselarasan antara ucapan dan perbuatan serta barisan perjuangan yang kokoh." },
+      { number: 62, name: "Al-Jumu'ah", arabic: "الجمعة", meaning: "Hari Jumat", verses: 11, type: "Madaniyah", desc: "Kewajiban bersegera menunaikan shalat Jumat ketika adzan dikumandangkan." },
+      { number: 63, name: "Al-Munafiqun", arabic: "المنافقون", meaning: "Orang-Orang Munafik", verses: 11, type: "Madaniyah", desc: "Peringatan agar harta dan anak tidak melalaikan dari mengingat Allah." },
+      { number: 64, name: "At-Taghabun", arabic: "التغابن", meaning: "Hari Dinampakkan Kesalahan", verses: 18, type: "Madaniyah", desc: "Ajakan memperbanyak amal saleh sebelum datangnya hari penyesalan." },
+      { number: 65, name: "Ath-Thalaq", arabic: "الطلاق", meaning: "Talak", verses: 12, type: "Madaniyah", desc: "Hukum perceraian dan janji jalan keluar serta rezeki tak terduga bagi orang bertakwa." },
+      { number: 66, name: "At-Tahrim", arabic: "التحريم", meaning: "Mengharamkan", verses: 12, type: "Madaniyah", desc: "Perintah menjaga diri dan keluarga dari api neraka serta taubat nasuha." },
+      { number: 67, name: "Al-Mulk", arabic: "الملك", meaning: "Kerajaan", verses: 30, type: "Makkiyah", desc: "Surah penyelamat dari siksa kubur yang dianjurkan dibaca setiap malam sebelum tidur." },
+      { number: 68, name: "Al-Qalam", arabic: "القلم", meaning: "Pena", verses: 52, type: "Makkiyah", desc: "Pujian Allah atas keluhuran akhlak Nabi Muhammad SAW." },
+      { number: 69, name: "Al-Haqqah", arabic: "الحاقة", meaning: "Hari Kiamat yang Pasti Terjadi", verses: 52, type: "Makkiyah", desc: "Ketegasan bahwa Al-Qur'an adalah wahyu Allah, bukan perkataan penyair." },
+      { number: 70, name: "Al-Ma'arij", arabic: "المعارج", meaning: "Tempat Naik", verses: 44, type: "Makkiyah", desc: "Sifat manusia yang keluh kesah kecuali orang-orang yang menjaga shalatnya." },
+      { number: 71, name: "Nuh", arabic: "نوح", meaning: "Nabi Nuh", verses: 28, type: "Makkiyah", desc: "Kisah kesabaran dakwah Nabi Nuh AS dan keutamaan istighfar." },
+      { number: 72, name: "Al-Jinn", arabic: "الجن", meaning: "Jin", verses: 28, type: "Makkiyah", desc: "Pengakuan bangsa jin atas keindahan dan petunjuk Al-Qur'an." },
+      { number: 73, name: "Al-Muzzammil", arabic: "المزمل", meaning: "Orang yang Berselimut", verses: 20, type: "Makkiyah", desc: "Anjuran shalat malam (Tahajud) dan membaca Al-Qur'an dengan tartil." },
+      { number: 74, name: "Al-Muddatstsir", arabic: "المدثر", meaning: "Orang yang Berkemul", verses: 56, type: "Makkiyah", desc: "Perintah bangkit menyampaikan dakwah dan membersihkan jiwa serta pakaian." },
+      { number: 75, name: "Al-Qiyamah", arabic: "القيامة", meaning: "Hari Kiamat", verses: 40, type: "Makkiyah", desc: "Kepastian hari kebangkitan dan kemudahan Allah mengumpulkan manusia kembali." },
+      { number: 76, name: "Al-Insan", arabic: "الإنسان", meaning: "Manusia", verses: 31, type: "Madaniyah", desc: "Balasan surga bagi orang-orang yang ikhlas memberi makan fakir miskin dan anak yatim." },
+      { number: 77, name: "Al-Mursalat", arabic: "المرسلات", meaning: "Malaikat yang Diutus", verses: 50, type: "Makkiyah", desc: "Peringatan keras bagi para pendusta hari pembalasan." },
+      { number: 78, name: "An-Naba'", arabic: "النبأ", meaning: "Berita Besar", verses: 40, type: "Makkiyah", desc: "Surah pembuka Juz 30 (Juz Amma) tentang berita besar hari kebangkitan." },
+      { number: 79, name: "An-Nazi'at", arabic: "النازعات", meaning: "Malaikat Pencabut Nyawa", verses: 46, type: "Makkiyah", desc: "Tugas para malaikat dan kisah kesombongan Fir'aun." },
+      { number: 80, name: "'Abasa", arabic: "عبس", meaning: "Ia Bermuka Masam", verses: 42, type: "Makkiyah", desc: "Teguran lembut Allah agar memuliakan setiap pencari ilmu tanpa memandang status." },
+      { number: 81, name: "At-Takwir", arabic: "التكوير", meaning: "Menggulung", verses: 29, type: "Makkiyah", desc: "Dahsyatnya peristiwa kiamat ketika matahari digulung dan bintang-bintang berjatuhan." },
+      { number: 82, name: "Al-Infithar", arabic: "الانفطار", meaning: "Terbelah", verses: 19, type: "Makkiyah", desc: "Peringatan agar manusia tidak terpedaya sehingga lalai dari Tuhannya Yang Maha Pemurah." },
+      { number: 83, name: "Al-Muthaffifin", arabic: "المطففين", meaning: "Orang-Orang yang Curang", verses: 36, type: "Makkiyah", desc: "Ancaman bagi pelaku kecurangan timbangan dan kemuliaan catatan amal orang berbakti." },
+      { number: 84, name: "Al-Insyiqaq", arabic: "الانشقاق", meaning: "Terbelah", verses: 25, type: "Makkiyah", desc: "Perjalanan manusia melewati tahapan kehidupan menuju perjumpaan dengan Tuhannya." },
+      { number: 85, name: "Al-Buruj", arabic: "البروج", meaning: "Gugusan Bintang", verses: 22, type: "Makkiyah", desc: "Kisah Ashabul Ukhdud yang teguh mempertahankan iman dan kemuliaan Lauhul Mahfuzh." },
+      { number: 86, name: "Ath-Thariq", arabic: "الطارق", meaning: "Yang Datang di Malam Hari", verses: 17, type: "Makkiyah", desc: "Setiap jiwa memiliki penjaga dan Al-Qur'an adalah firman pemisah kebenaran." },
+      { number: 87, name: "Al-A'la", arabic: "الأعلى", meaning: "Yang Paling Tinggi", verses: 19, type: "Makkiyah", desc: "Perintah bertasbih menyucikan nama Allah Yang Mahatinggi; sering dibaca pada shalat Id dan Jumat." },
+      { number: 88, name: "Al-Ghasyiyah", arabic: "الغاشية", meaning: "Hari Pembalasan", verses: 26, type: "Makkiyah", desc: "Perbandingan wajah penghuni neraka dan wajah berseri penghuni surga." },
+      { number: 89, name: "Al-Fajr", arabic: "الفجر", meaning: "Fajar", verses: 30, type: "Makkiyah", desc: "Seruan kepada jiwa yang tenang (Nafsul Muthmainnah) untuk masuk ke dalam surga-Nya." },
+      { number: 90, name: "Al-Balad", arabic: "البلد", meaning: "Negeri", verses: 20, type: "Makkiyah", desc: "Jalan mendaki yang mulia: memerdekakan budak dan memberi makan di masa paceklik." },
+      { number: 91, name: "Asy-Syams", arabic: "الشمس", meaning: "Matahari", verses: 15, type: "Makkiyah", desc: "Beruntunglah orang yang menyucikan jiwanya dan merugilah orang yang mengotorinya." },
+      { number: 92, name: "Al-Lail", arabic: "الليل", meaning: "Malam", verses: 21, type: "Makkiyah", desc: "Kemudahan jalan menuju kebaikan bagi orang yang dermawan dan bertakwa." },
+      { number: 93, name: "Adh-Dhuha", arabic: "الضحى", meaning: "Waktu Dhuha", verses: 11, type: "Makkiyah", desc: "Penghibur hati Rasulullah SAW bahwa Allah tidak pernah meninggalkan dan membenci beliau." },
+      { number: 94, name: "Asy-Syarh", arabic: "الشرح", meaning: "Melapangkan", verses: 8, type: "Makkiyah", desc: "Janji pasti bahwa sesungguhnya bersama setiap kesulitan ada kemudahan." },
+      { number: 95, name: "At-Tin", arabic: "التين", meaning: "Buah Tin", verses: 8, type: "Makkiyah", desc: "Manusia diciptakan dalam bentuk yang sebaik-baiknya." },
+      { number: 96, name: "Al-'Alaq", arabic: "العلق", meaning: "Segumpal Darah", verses: 19, type: "Makkiyah", desc: "Wahyu pertama yang diturunkan di Gua Hira dengan perintah membaca (Iqra')." },
+      { number: 97, name: "Al-Qadr", arabic: "القدر", meaning: "Kemuliaan", verses: 5, type: "Makkiyah", desc: "Keutamaan malam Lailatul Qadar yang lebih baik dari seribu bulan." },
+      { number: 98, name: "Al-Bayyinah", arabic: "البينة", meaning: "Bukti yang Nyata", verses: 8, type: "Madaniyah", desc: "Inti ajaran agama yang lurus: ikhlas beribadah, mendirikan shalat, dan menunaikan zakat." },
+      { number: 99, name: "Az-Zalzalah", arabic: "الزلزلة", meaning: "Goncangan", verses: 8, type: "Madaniyah", desc: "Sekecil apa pun kebaikan atau keburukan sebesar dzarrah pasti akan dilihat balasannya." },
+      { number: 100, name: "Al-'Adiyat", arabic: "العاديات", meaning: "Kuda Perang yang Berlari Kencang", verses: 11, type: "Makkiyah", desc: "Peringatan atas sifat manusia yang sering ingkar nikmat dan terlalu cinta harta." },
+      { number: 101, name: "Al-Qari'ah", arabic: "القارعة", meaning: "Hari Kiamat yang Menggetarkan", verses: 11, type: "Makkiyah", desc: "Timbangan amal kebaikan sebagai penentu kebahagiaan di akhirat." },
+      { number: 102, name: "At-Takatsur", arabic: "التكاثر", meaning: "Bermegah-Megahan", verses: 8, type: "Makkiyah", desc: "Teguran bagi manusia yang lalai karena berlomba memperbanyak harta hingga masuk liang kubur." },
+      { number: 103, name: "Al-'Ashr", arabic: "العصر", meaning: "Masa / Waktu", verses: 3, type: "Makkiyah", desc: "Kunci keselamatan manusia dari kerugian: iman, amal saleh, saling menasihati dalam kebenaran dan kesabaran." },
+      { number: 104, name: "Al-Humazah", arabic: "الهمزة", meaning: "Pengumpat", verses: 9, type: "Makkiyah", desc: "Kecaman keras bagi pengumpat, pencela, dan penumpuk harta yang kikir." },
+      { number: 105, name: "Al-Fil", arabic: "الفيل", meaning: "Gajah", verses: 5, type: "Makkiyah", desc: "Perlindungan Allah terhadap Ka'bah dari serangan pasukan bergajah Abrahah." },
+      { number: 106, name: "Quraisy", arabic: "قريش", meaning: "Suku Quraisy", verses: 4, type: "Makkiyah", desc: "Nikmat keamanan dan kecukupan rezeki bagi penduduk Makkah." },
+      { number: 107, name: "Al-Ma'un", arabic: "الماعون", meaning: "Barang-Barang yang Berguna", verses: 7, type: "Makkiyah", desc: "Ciri pendusta agama: menghardik anak yatim, enggan memberi makan orang miskin, dan lalai shalat." },
+      { number: 108, name: "Al-Kautsar", arabic: "الكوثر", meaning: "Nikmat yang Banyak", verses: 3, type: "Makkiyah", desc: "Surah terpendek dalam Al-Qur'an tentang telaga Al-Kautsar dan perintah shalat serta berkurban." },
+      { number: 109, name: "Al-Kafirun", arabic: "الكافرون", meaning: "Orang-Orang Kafir", verses: 6, type: "Makkiyah", desc: "Ketegasan kemurnian akidah tanpa kompromi dalam peribadatan." },
+      { number: 110, name: "An-Nashr", arabic: "النصر", meaning: "Pertolongan", verses: 3, type: "Madaniyah", desc: "Kabar gembira datangnya pertolongan Allah dan Fathu Makkah." },
+      { number: 111, name: "Al-Lahab", arabic: "المسد", meaning: "Gejolak Api", verses: 5, type: "Makkiyah", desc: "Kebinasaan Abu Lahab dan istrinya yang memusuhi dakwah Rasulullah SAW." },
+      { number: 112, name: "Al-Ikhlas", arabic: "الإخلاص", meaning: "Kemurnian Keesaan Allah", verses: 4, type: "Makkiyah", desc: "Setara dengan sepertiga Al-Qur'an, menegaskan keesaan mutlak Allah SWT." },
+      { number: 113, name: "Al-Falaq", arabic: "الفلق", meaning: "Waktu Subuh", verses: 5, type: "Makkiyah", desc: "Surah perlindungan (Al-Mu'awwidzatain) dari kejahatan makhluk, sihir, dan kedengkian." },
+      { number: 114, name: "An-Nas", arabic: "الناس", meaning: "Manusia", verses: 6, type: "Makkiyah", desc: "Surah penutup Al-Qur'an, memohon perlindungan Allah dari bisikan setan di dalam dada." }
+    ];
+
+    /*************************************************************************
+     * 2. DEFAULT QARIS, THEMES & APP CONFIG
+     *************************************************************************/
+    const DEFAULT_QARIS = [
+      {
+        id: "alafasy",
+        name: "Syaikh Mishary Rashid Alafasy",
+        origin: "Kuwait",
+        style: "Murattal Merdu & Jernih",
+        avatar: "https://ui-avatars.com/api/?name=Mishary+Alafasy&background=059669&color=fff&size=200&bold=true",
+        urlTemplate: "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/{surah}.mp3"
+      },
+      {
+        id: "abdulbasit",
+        name: "Syaikh Abdul Basit Abdus Samad",
+        origin: "Mesir",
+        style: "Murattal Klasik Berwibawa",
+        avatar: "https://ui-avatars.com/api/?name=Abdul+Basit&background=1d4ed8&color=fff&size=200&bold=true",
+        urlTemplate: "https://cdn.islamic.network/quran/audio-surah/128/ar.abdulbasitmurattal/{surah}.mp3"
+      },
+      {
+        id: "maher",
+        name: "Syaikh Maher Al Muaiqly",
+        origin: "Arab Saudi (Imam Masjidil Haram)",
+        style: "Murattal Syahdu & Tenang",
+        avatar: "https://ui-avatars.com/api/?name=Maher+Muaiqly&background=d97706&color=fff&size=200&bold=true",
+        urlTemplate: "https://cdn.islamic.network/quran/audio-surah/128/ar.mahermuaiqly/{surah}.mp3"
+      },
+      {
+        id: "husary",
+        name: "Syaikh Mahmoud Khalil Al-Husary",
+        origin: "Mesir",
+        style: "Tajwid Presisi & Tartil",
+        avatar: "https://ui-avatars.com/api/?name=Khalil+Husary&background=0f766e&color=fff&size=200&bold=true",
+        urlTemplate: "https://cdn.islamic.network/quran/audio-surah/128/ar.husary/{surah}.mp3"
+      },
+      {
+        id: "minshawi",
+        name: "Syaikh Mohamed Siddiq El-Minshawi",
+        origin: "Mesir",
+        style: "Murattal Penuh Penghayatan",
+        avatar: "https://ui-avatars.com/api/?name=Siddiq+Minshawi&background=7c3aed&color=fff&size=200&bold=true",
+        urlTemplate: "https://cdn.islamic.network/quran/audio-surah/128/ar.minshawi/{surah}.mp3"
+      }
+    ];
+
+    const THEME_PRESETS = [
+      { id: "emerald", name: "Emerald Madinah", primary: "#059669", accent: "#d97706", bgLight: "#f8fafc", bgDark: "#0b1120", btn: "#059669" },
+      { id: "sapphire", name: "Royal Sapphire", primary: "#2563eb", accent: "#0ea5e9", bgLight: "#f1f5f9", bgDark: "#090d16", btn: "#2563eb" },
+      { id: "gold", name: "Desert Gold", primary: "#b45309", accent: "#059669", bgLight: "#fffbeb", bgDark: "#14100c", btn: "#b45309" },
+      { id: "midnight", name: "Midnight Nusantara", primary: "#0d9488", accent: "#f59e0b", bgLight: "#f0fdfa", bgDark: "#061316", btn: "#0d9488" },
+      { id: "ivory", name: "Classic Ivory", primary: "#334155", accent: "#ca8a04", bgLight: "#fafaf9", bgDark: "#121212", btn: "#334155" }
+    ];
+
+    const DEFAULT_CURATED_PLAYLISTS = [
+      { id: "cur-1", title: "Surah Pilihan Harian", desc: "Kumpulan surah yang dianjurkan dibaca rutin setiap hari & malam.", surahs: [1, 18, 32, 36, 55, 56, 67] },
+      { id: "cur-2", title: "Amalan Malam Jum'at", desc: "Keutamaan membaca Surah Al-Kahfi dan Surah Al-Mulk pada malam dan hari Jum'at.", surahs: [18, 67] },
+      { id: "cur-3", title: "Juz Amma (Surah Pendek)", desc: "Surah-surah pendek Juz 30 yang mudah dihafal dan sering dibaca dalam shalat.", surahs: [78, 87, 93, 94, 97, 103, 108, 112, 113, 114] }
+    ];
+
+    const DEFAULT_CONFIG = {
+      appName: "MurottalKu",
+      tagline: "Lantunan Al-Qur'an Penyejuk Hati",
+      logoUrl: "",
+      faviconUrl: "",
+      heroTitle: "Dengarkan Lantunan Ayat Suci Al-Qur'an Kapan Saja",
+      heroSubtitle: "Streaming murottal 114 surah lengkap dari para Qari ternama dunia dengan kualitas audio jernih, ringan, dan bebas gangguan.",
+      heroButtonText: "Mulai Dengarkan",
+      heroBannerImage: "",
+      showHeroBanner: true,
+      showCuratedSection: true,
+      layoutMode: "grid", // 'grid' | 'list'
+      darkMode: false,
+      themeId: "emerald",
+      colors: {
+        primary: "#059669",
+        accent: "#d97706",
+        bgLight: "#f8fafc",
+        bgDark: "#0b1120",
+        btn: "#059669",
+        textLight: "#0f172a",
+        textDark: "#f1f5f9"
+      },
+      aboutTitle: "Tentang MurottalKu",
+      aboutDescription: "MurottalKu adalah platform audio Islami modern yang dirancang untuk memudahkan umat Muslim mendengarkan, mempelajari, dan mentadabburi lantunan ayat suci Al-Qur'an dari berbagai Qari terbaik dunia. Dapat diakses secara gratis melalui smartphone, tablet, maupun komputer.",
+      contact: {
+        whatsapp: "+62 812-3456-7890",
+        email: "salam@murottalku.id",
+        address: "Jakarta, Indonesia"
+      },
+      socials: {
+        instagram: "https://instagram.com",
+        youtube: "https://youtube.com",
+        telegram: "https://t.me",
+        website: "https://murottalku.id"
+      },
+      adminCredentials: {
+        username: "admin",
+        password: "admin123"
+      }
+    };
+
+    /*************************************************************************
+     * 3. INDEXEDDB PERSISTENT DATABASE LAYER
+     *************************************************************************/
+    const DB_NAME = "MurottalKuDB_v1";
+    const DB_VERSION = 1;
+    let dbInstance = null;
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          resolve(null);
+          return;
+        }
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("appStore")) {
+            db.createObjectStore("appStore", { keyPath: "key" });
+          }
+          if (!db.objectStoreNames.contains("audioBlobs")) {
+            db.createObjectStore("audioBlobs", { keyPath: "id" });
+          }
+        };
+        request.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        request.onerror = () => resolve(null);
+      });
+    }
+
+    async function dbSet(key, value) {
+      try {
+        localStorage.setItem("mk_" + key, JSON.stringify(value));
+      } catch (e) {}
+      if (!dbInstance) return;
+      return new Promise((resolve) => {
+        const tx = dbInstance.transaction("appStore", "readwrite");
+        tx.objectStore("appStore").put({ key, value });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    }
+
+    async function dbGet(key, fallback) {
+      if (dbInstance) {
+        const res = await new Promise((resolve) => {
+          const tx = dbInstance.transaction("appStore", "readonly");
+          const req = tx.objectStore("appStore").get(key);
+          req.onsuccess = () => resolve(req.result ? req.result.value : undefined);
+          req.onerror = () => resolve(undefined);
+        });
+        if (res !== undefined) return res;
+      }
+      try {
+        const ls = localStorage.getItem("mk_" + key);
+        if (ls) return JSON.parse(ls);
+      } catch (e) {}
+      return fallback;
+    }
+
+    async function saveAudioBlob(id, blob, fileName) {
+      if (!dbInstance) return false;
+      return new Promise((resolve) => {
+        const tx = dbInstance.transaction("audioBlobs", "readwrite");
+        tx.objectStore("audioBlobs").put({ id, blob, fileName, updatedAt: Date.now() });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    }
+
+    async function getAudioBlob(id) {
+      if (!dbInstance) return null;
+      return new Promise((resolve) => {
+        const tx = dbInstance.transaction("audioBlobs", "readonly");
+        const req = tx.objectStore("audioBlobs").get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function getAllAudioBlobKeys() {
+      if (!dbInstance) return [];
+      return new Promise((resolve) => {
+        const tx = dbInstance.transaction("audioBlobs", "readonly");
+        const req = tx.objectStore("audioBlobs").getAllKeys();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    /*************************************************************************
+     * 4. APPLICATION GLOBAL STATE
+     *************************************************************************/
+    const state = {
+      config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+      surahs: JSON.parse(JSON.stringify(DEFAULT_SURAHS)),
+      qaris: JSON.parse(JSON.stringify(DEFAULT_QARIS)),
+      curatedPlaylists: JSON.parse(JSON.stringify(DEFAULT_CURATED_PLAYLISTS)),
+      customAudioMap: {}, // key: `${qariId}_${surahNumber}` -> { type: 'url'|'blob', url: string, label: string }
+      favorites: [], // array of surah numbers
+      userPlaylists: [], // [{ id, name, surahs: [] }]
+      history: [], // [{ surahNumber, qariId, timestamp, progress }]
+      lastSession: null, // { surahNumber, qariId, currentTime }
+      activeQariId: "alafasy",
+      currentRoute: "home",
+      searchQuery: "",
+      filterRevelation: "ALL", // ALL | Makkiyah | Madaniyah
+      isAdminLoggedIn: false,
+      adminTab: "identity",
+      player: {
+        surahNumber: 1,
+        qariId: "alafasy",
+        isPlaying: false,
+        isLoading: false,
+        repeatMode: "off", // 'off' | 'one' | 'all'
+        shuffle: false,
+        speed: 1,
+        queue: null // optional array of surah numbers (e.g. when playing a playlist)
+      },
+      selectedSurahForPlaylistModal: null,
+      activeBlobObjectUrl: null
+    };
+
+    const audioEl = document.getElementById("audioEngine");
+
+    /*************************************************************************
+     * 5. INITIALIZATION & THEME ENGINE
+     *************************************************************************/
+    async function initApp() {
+      await openDatabase();
+      state.config = await dbGet("config", JSON.parse(JSON.stringify(DEFAULT_CONFIG)));
+      state.surahs = await dbGet("surahs", JSON.parse(JSON.stringify(DEFAULT_SURAHS)));
+      state.qaris = await dbGet("qaris", JSON.parse(JSON.stringify(DEFAULT_QARIS)));
+      state.curatedPlaylists = await dbGet("curatedPlaylists", JSON.parse(JSON.stringify(DEFAULT_CURATED_PLAYLISTS)));
+      const malamJumatPlaylist = state.curatedPlaylists.find(cp => cp.id === "cur-2");
+      if (malamJumatPlaylist && malamJumatPlaylist.surahs.includes(36)) {
+        malamJumatPlaylist.title = "Amalan Malam Jum'at";
+        malamJumatPlaylist.desc = "Keutamaan membaca Surah Al-Kahfi dan Surah Al-Mulk pada malam dan hari Jum'at.";
+        malamJumatPlaylist.surahs = [18, 67];
+        await dbSet("curatedPlaylists", state.curatedPlaylists);
+      }
+      state.customAudioMap = await dbGet("customAudioMap", {});
+      state.favorites = await dbGet("favorites", []);
+      state.userPlaylists = await dbGet("userPlaylists", []);
+      state.history = await dbGet("history", []);
+      state.lastSession = await dbGet("lastSession", null);
+      state.activeQariId = await dbGet("activeQariId", state.qaris[0]?.id || "alafasy");
+      state.isAdminLoggedIn = sessionStorage.getItem("mk_admin_auth") === "true";
+
+      if (state.lastSession) {
+        state.player.surahNumber = state.lastSession.surahNumber || 1;
+        state.player.qariId = state.lastSession.qariId || state.activeQariId;
+      } else {
+        state.player.qariId = state.activeQariId;
+      }
+
+      applyThemeAndIdentity();
+      populateQariSelects();
+      updateFavoriteBadge();
+      updatePlayerUI();
+      setupAudioEvents();
+      navigateTo("home");
+    }
+
+    function applyThemeAndIdentity() {
+      const cfg = state.config;
+      const root = document.documentElement;
+
+      if (cfg.darkMode) {
+        root.classList.add("dark");
+        document.getElementById("themeIcon")?.setAttribute("data-lucide", "sun");
+      } else {
+        root.classList.remove("dark");
+        document.getElementById("themeIcon")?.setAttribute("data-lucide", "moon");
+      }
+
+      root.style.setProperty("--color-primary", cfg.colors.primary);
+      root.style.setProperty("--color-accent", cfg.colors.accent);
+      root.style.setProperty("--color-btn", cfg.colors.btn || cfg.colors.primary);
+      root.style.setProperty("--color-bg", cfg.darkMode ? cfg.colors.bgDark : cfg.colors.bgLight);
+      root.style.setProperty("--color-text", cfg.darkMode ? cfg.colors.textDark : cfg.colors.textLight);
+
+      document.title = `${cfg.appName} - ${cfg.tagline}`;
+      document.getElementById("headerAppName").textContent = cfg.appName;
+      document.getElementById("headerTagline").textContent = cfg.tagline;
+
+      const logoWrapper = document.getElementById("headerLogoWrapper");
+      if (cfg.logoUrl) {
+        logoWrapper.innerHTML = `<img src="${cfg.logoUrl}" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none'" />`;
+        logoWrapper.style.backgroundColor = "transparent";
+      } else {
+        logoWrapper.style.backgroundColor = cfg.colors.primary;
+        logoWrapper.innerHTML = `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>`;
+      }
+
+      if (cfg.faviconUrl) {
+        document.getElementById("dynamicFavicon").href = cfg.faviconUrl;
+      }
+
+      lucide.createIcons();
+    }
+
+    async function toggleDarkMode() {
+      state.config.darkMode = !state.config.darkMode;
+      await dbSet("config", state.config);
+      applyThemeAndIdentity();
+    }
+
+    function populateQariSelects() {
+      const select = document.getElementById("headerQariSelect");
+      if (!select) return;
+      select.innerHTML = state.qaris.map(q => `<option value="${q.id}" ${q.id === state.activeQariId ? "selected" : ""}>${q.name}</option>`).join("");
+    }
+
+    async function changeActiveQari(qariId) {
+      state.activeQariId = qariId;
+      await dbSet("activeQariId", qariId);
+      populateQariSelects();
+      showToast(`Qari aktif: ${getQariById(qariId)?.name || qariId}`);
+      if (state.currentRoute === "surahs" || state.currentRoute === "home") {
+        renderCurrentRoute();
+      }
+    }
+
+    function getQariById(id) {
+      return state.qaris.find(q => q.id === id) || state.qaris[0];
+    }
+
+    function getSurahByNumber(num) {
+      return state.surahs.find(s => s.number === Number(num)) || state.surahs[0];
+    }
+
+    /*************************************************************************
+     * 6. AUDIO ENGINE & PERSISTENT PLAYER LOGIC
+     *************************************************************************/
+    async function resolveAudioSource(qariId, surahNumber) {
+      const key = `${qariId}_${surahNumber}`;
+      const custom = state.customAudioMap[key];
+      if (custom) {
+        if (custom.type === "blob") {
+          const blobRecord = await getAudioBlob(key);
+          if (blobRecord && blobRecord.blob) {
+            if (state.activeBlobObjectUrl) URL.revokeObjectURL(state.activeBlobObjectUrl);
+            state.activeBlobObjectUrl = URL.createObjectURL(blobRecord.blob);
+            return state.activeBlobObjectUrl;
+          }
+        } else if (custom.type === "url" && custom.url) {
+          return custom.url;
+        }
+      }
+      const qari = getQariById(qariId);
+      if (qari && qari.urlTemplate) {
+        return qari.urlTemplate.replace("{surah}", surahNumber).replace("{surah3}", String(surahNumber).padStart(3, "0"));
+      }
+      return `https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${surahNumber}.mp3`;
+    }
+
+    async function playSurah(surahNumber, qariId = null, resumeTime = 0, customQueue = null) {
+      const targetSurah = Number(surahNumber);
+      const targetQari = qariId || state.activeQariId;
+
+      state.player.surahNumber = targetSurah;
+      state.player.qariId = targetQari;
+      state.player.isLoading = true;
+      if (customQueue) state.player.queue = customQueue;
+
+      updatePlayerUI();
+
+      try {
+        const src = await resolveAudioSource(targetQari, targetSurah);
+        audioEl.src = src;
+        audioEl.playbackRate = state.player.speed;
+
+        if (resumeTime > 0) {
+          audioEl.currentTime = resumeTime;
+        }
+
+        await audioEl.play();
+        state.player.isPlaying = true;
+        state.player.isLoading = false;
+        recordHistory(targetSurah, targetQari);
+        updatePlayerUI();
+        if (state.currentRoute === "surahs" || state.currentRoute === "home") renderCurrentRoute();
+      } catch (err) {
+        state.player.isPlaying = false;
+        state.player.isLoading = false;
+        updatePlayerUI();
+        showToast("Gagal memuat audio. Periksa koneksi internet atau URL audio.", "error");
+      }
+    }
+
+    async function togglePlayPause() {
+      if (!audioEl.src) {
+        await playSurah(state.player.surahNumber, state.player.qariId, state.lastSession?.currentTime || 0);
+        return;
+      }
+      if (audioEl.paused) {
+        try {
+          await audioEl.play();
+          state.player.isPlaying = true;
+        } catch (e) {
+          showToast("Klik tombol putar sekali lagi untuk memulai audio.", "error");
+        }
+      } else {
+        audioEl.pause();
+        state.player.isPlaying = false;
+      }
+      updatePlayerUI();
+    }
+
+    function playNext() {
+      const list = state.player.queue && state.player.queue.length > 0
+        ? state.player.queue
+        : state.surahs.map(s => s.number);
+
+      if (state.player.shuffle) {
+        const rand = list[Math.floor(Math.random() * list.length)];
+        playSurah(rand, state.player.qariId);
+        return;
+      }
+
+      const idx = list.indexOf(state.player.surahNumber);
+      if (idx >= 0 && idx < list.length - 1) {
+        playSurah(list[idx + 1], state.player.qariId);
+      } else if (state.player.repeatMode === "all") {
+        playSurah(list[0], state.player.qariId);
+      } else {
+        state.player.isPlaying = false;
+        updatePlayerUI();
+      }
+    }
+
+    function playPrevious() {
+      if (audioEl.currentTime > 5) {
+        audioEl.currentTime = 0;
+        return;
+      }
+      const list = state.player.queue && state.player.queue.length > 0
+        ? state.player.queue
+        : state.surahs.map(s => s.number);
+
+      const idx = list.indexOf(state.player.surahNumber);
+      if (idx > 0) {
+        playSurah(list[idx - 1], state.player.qariId);
+      } else {
+        playSurah(list[list.length - 1], state.player.qariId);
+      }
+    }
+
+    function seekAudio(percent) {
+      if (!audioEl.duration || isNaN(audioEl.duration)) return;
+      audioEl.currentTime = (percent / 100) * audioEl.duration;
+    }
+
+    function setVolume(val) {
+      audioEl.volume = Number(val);
+      audioEl.muted = Number(val) === 0;
+      const icon = document.getElementById("volumeIcon");
+      if (icon) {
+        icon.setAttribute("data-lucide", audioEl.muted ? "volume-x" : "volume-2");
+        lucide.createIcons();
+      }
+    }
+
+    function toggleMute() {
+      audioEl.muted = !audioEl.muted;
+      const slider = document.getElementById("volumeSlider");
+      if (slider) slider.value = audioEl.muted ? 0 : audioEl.volume || 1;
+      const icon = document.getElementById("volumeIcon");
+      if (icon) {
+        icon.setAttribute("data-lucide", audioEl.muted ? "volume-x" : "volume-2");
+        lucide.createIcons();
+      }
+    }
+
+    function cyclePlaybackSpeed() {
+      const speeds = [0.75, 1, 1.25, 1.5, 2];
+      const nextIdx = (speeds.indexOf(state.player.speed) + 1) % speeds.length;
+      state.player.speed = speeds[nextIdx];
+      audioEl.playbackRate = state.player.speed;
+      document.getElementById("btnSpeed").textContent = `${state.player.speed}x`;
+    }
+
+    function cycleRepeatMode() {
+      const modes = ["off", "one", "all"];
+      state.player.repeatMode = modes[(modes.indexOf(state.player.repeatMode) + 1) % modes.length];
+      const btn = document.getElementById("btnRepeat");
+      const badge = document.getElementById("repeatOneBadge");
+      if (state.player.repeatMode === "off") {
+        btn.classList.add("text-slate-400");
+        btn.style.color = "";
+        badge.classList.add("hidden");
+      } else if (state.player.repeatMode === "one") {
+        btn.classList.remove("text-slate-400");
+        btn.style.color = "var(--color-primary)";
+        badge.classList.remove("hidden");
+      } else {
+        btn.classList.remove("text-slate-400");
+        btn.style.color = "var(--color-primary)";
+        badge.classList.add("hidden");
+      }
+      const label = state.player.repeatMode === "one" ? "Ulang 1 Surah" : state.player.repeatMode === "all" ? "Ulang Semua Daftar" : "Pengulangan Mati";
+      showToast(`Mode ulang: ${label}`);
+    }
+
+    function toggleShuffle() {
+      state.player.shuffle = !state.player.shuffle;
+      const btn = document.getElementById("btnShuffle");
+      if (state.player.shuffle) {
+        btn.classList.remove("text-slate-400");
+        btn.style.color = "var(--color-primary)";
+        showToast("Putar acak aktif");
+      } else {
+        btn.classList.add("text-slate-400");
+        btn.style.color = "";
+        showToast("Putar acak nonaktif");
+      }
+    }
+
+    let lastSaveTick = 0;
+    function setupAudioEvents() {
+      audioEl.addEventListener("timeupdate", () => {
+        const cur = audioEl.currentTime || 0;
+        const dur = audioEl.duration || 0;
+        document.getElementById("playerCurrentTime").textContent = formatTime(cur);
+        document.getElementById("playerDuration").textContent = formatTime(dur);
+        if (dur > 0) {
+          document.getElementById("playerProgress").value = (cur / dur) * 100;
+        }
+
+        // Save last position every 4 seconds
+        const now = Date.now();
+        if (now - lastSaveTick > 4000 && cur > 1) {
+          lastSaveTick = now;
+          state.lastSession = {
+            surahNumber: state.player.surahNumber,
+            qariId: state.player.qariId,
+            currentTime: cur
+          };
+          dbSet("lastSession", state.lastSession);
+        }
+      });
+
+      audioEl.addEventListener("ended", () => {
+        if (state.player.repeatMode === "one") {
+          audioEl.currentTime = 0;
+          audioEl.play();
+        } else {
+          playNext();
+        }
+      });
+
+      audioEl.addEventListener("play", () => {
+        state.player.isPlaying = true;
+        updatePlayerUI();
+      });
+
+      audioEl.addEventListener("pause", () => {
+        state.player.isPlaying = false;
+        updatePlayerUI();
+      });
+    }
+
+    function updatePlayerUI() {
+      const surah = getSurahByNumber(state.player.surahNumber);
+      const qari = getQariById(state.player.qariId);
+
+      document.getElementById("playerSurahNum").textContent = surah?.number || 1;
+      document.getElementById("playerSurahName").textContent = surah?.name || "Al-Fatihah";
+      document.getElementById("playerArabicName").textContent = surah?.arabic || "";
+      document.getElementById("playerQariName").textContent = qari?.name || "";
+
+      const icon = document.getElementById("playPauseIcon");
+      if (state.player.isLoading) {
+        icon.setAttribute("data-lucide", "loader-2");
+        icon.classList.add("animate-spin");
+        icon.classList.remove("fill-current");
+      } else if (state.player.isPlaying) {
+        icon.setAttribute("data-lucide", "pause");
+        icon.classList.remove("animate-spin");
+        icon.classList.add("fill-current");
+      } else {
+        icon.setAttribute("data-lucide", "play");
+        icon.classList.remove("animate-spin");
+        icon.classList.add("fill-current");
+      }
+
+      const favBtn = document.getElementById("btnPlayerFav");
+      const isFav = state.favorites.includes(surah?.number);
+      if (favBtn) {
+        favBtn.innerHTML = `<i data-lucide="heart" class="w-4 h-4 ${isFav ? "fill-rose-500 text-rose-500" : ""}"></i>`;
+      }
+
+      lucide.createIcons();
+    }
+
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return "00:00";
+      const hrs = Math.floor(sec / 3600);
+      const mins = Math.floor((sec % 3600) / 60);
+      const secs = Math.floor(sec % 60);
+      if (hrs > 0) {
+        return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    /*************************************************************************
+     * 7. FAVORITES, PLAYLISTS & HISTORY LOGIC
+     *************************************************************************/
+    async function toggleFavorite(surahNumber, event = null) {
+      if (event) event.stopPropagation();
+      const num = Number(surahNumber);
+      const idx = state.favorites.indexOf(num);
+      if (idx > -1) {
+        state.favorites.splice(idx, 1);
+        showToast("Dihapus dari daftar favorit");
+      } else {
+        state.favorites.push(num);
+        showToast("Ditambahkan ke daftar favorit");
+      }
+      await dbSet("favorites", state.favorites);
+      updateFavoriteBadge();
+      updatePlayerUI();
+      renderCurrentRoute();
+    }
+
+    function toggleCurrentFavorite() {
+      toggleFavorite(state.player.surahNumber);
+    }
+
+    function updateFavoriteBadge() {
+      const badge = document.getElementById("favCountBadge");
+      if (badge) badge.textContent = state.favorites.length;
+    }
+
+    async function recordHistory(surahNumber, qariId) {
+      const filtered = state.history.filter(h => !(h.surahNumber === surahNumber && h.qariId === qariId));
+      filtered.unshift({
+        surahNumber,
+        qariId,
+        timestamp: new Date().toISOString()
+      });
+      state.history = filtered.slice(0, 50);
+      await dbSet("history", state.history);
+    }
+
+    function openAddToPlaylistModal(surahNumber, event = null) {
+      if (event) event.stopPropagation();
+      state.selectedSurahForPlaylistModal = Number(surahNumber);
+      const surah = getSurahByNumber(surahNumber);
+      document.getElementById("playlistModalSub").textContent = `Surah ${surah.number}. ${surah.name} (${surah.meaning})`;
+      renderPlaylistModalList();
+      const modal = document.getElementById("playlistModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closePlaylistModal() {
+      const modal = document.getElementById("playlistModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderPlaylistModalList() {
+      const container = document.getElementById("playlistModalList");
+      const surahNum = state.selectedSurahForPlaylistModal;
+      if (state.userPlaylists.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Belum ada playlist pribadi. Buat playlist baru di bawah.</p>`;
+        return;
+      }
+      container.innerHTML = state.userPlaylists.map(pl => {
+        const exists = pl.surahs.includes(surahNum);
+        return `
+          <button onclick="toggleSurahInUserPlaylist('${pl.id}', ${surahNum})" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-left text-sm">
+            <div>
+              <div class="font-semibold">${pl.name}</div>
+              <div class="text-xs text-slate-500">${pl.surahs.length} Surah</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${exists ? "bg-emerald-500/15 text-emerald-600" : "bg-slate-200 dark:bg-slate-700"}">
+              ${exists ? "Tersimpan ✓" : "+ Tambah"}
+            </span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    async function createAndAddPlaylist() {
+      const input = document.getElementById("quickNewPlaylistName");
+      const name = input.value.trim();
+      if (!name) return;
+      const newPl = {
+        id: "pl_" + Date.now(),
+        name,
+        surahs: state.selectedSurahForPlaylistModal ? [state.selectedSurahForPlaylistModal] : []
+      };
+      state.userPlaylists.push(newPl);
+      await dbSet("userPlaylists", state.userPlaylists);
+      input.value = "";
+      renderPlaylistModalList();
+      showToast(`Playlist "${name}" berhasil dibuat`);
+      if (state.currentRoute === "playlists") renderCurrentRoute();
+    }
+
+    async function toggleSurahInUserPlaylist(playlistId, surahNum) {
+      const pl = state.userPlaylists.find(p => p.id === playlistId);
+      if (!pl) return;
+      const idx = pl.surahs.indexOf(surahNum);
+      if (idx > -1) {
+        pl.surahs.splice(idx, 1);
+      } else {
+        pl.surahs.push(surahNum);
+      }
+      await dbSet("userPlaylists", state.userPlaylists);
+      renderPlaylistModalList();
+      if (state.currentRoute === "playlists") renderCurrentRoute();
+    }
+
+    /*************************************************************************
+     * 8. NAVIGATION & VIEWS RENDERER
+     *************************************************************************/
+    function navigateTo(route) {
+      state.currentRoute = route;
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        if (btn.dataset.nav === route) {
+          btn.style.backgroundColor = "var(--color-primary)";
+          btn.style.color = "#ffffff";
+        } else {
+          btn.style.backgroundColor = "";
+          btn.style.color = "";
+        }
+      });
+      renderCurrentRoute();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleGlobalSearch(q) {
+      state.searchQuery = q.trim().toLowerCase();
+      document.getElementById("globalSearchInput").value = q;
+      document.getElementById("mobileSearchInput").value = q;
+      if (state.searchQuery.length > 0 && state.currentRoute !== "surahs" && state.currentRoute !== "qaris") {
+        navigateTo("surahs");
+      } else {
+        renderCurrentRoute();
+      }
+    }
+
+    function renderCurrentRoute() {
+      const main = document.getElementById("mainView");
+      switch (state.currentRoute) {
+        case "home": main.innerHTML = renderHomeView(); break;
+        case "surahs": main.innerHTML = renderSurahsView(); break;
+        case "qaris": main.innerHTML = renderQarisView(); break;
+        case "favorites": main.innerHTML = renderFavoritesView(); break;
+        case "playlists": main.innerHTML = renderPlaylistsView(); break;
+        case "history": main.innerHTML = renderHistoryView(); break;
+        case "about": main.innerHTML = renderAboutView(); break;
+        case "admin": main.innerHTML = renderAdminView(); break;
+        default: main.innerHTML = renderHomeView();
+      }
+      lucide.createIcons();
+    }
+
+    /* --- Reusable Surah Card / Row Renderer --- */
+    function renderSurahItem(surah) {
+      const isCurrent = state.player.surahNumber === surah.number;
+      const isPlayingNow = isCurrent && state.player.isPlaying;
+      const isFav = state.favorites.includes(surah.number);
+      const customKey = `${state.activeQariId}_${surah.number}`;
+      const hasCustom = Boolean(state.customAudioMap[customKey]);
+
+      if (state.config.layoutMode === "list") {
+        return `
+          <div onclick="openSurahModal(${surah.number})" class="group flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border ${isCurrent ? "border-emerald-500 ring-2 ring-emerald-500/20" : "border-slate-200/80 dark:border-slate-800"} hover:shadow-md transition-all cursor-pointer">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 ${isCurrent ? "text-white" : "bg-slate-100 dark:bg-slate-800"}" style="${isCurrent ? "background-color: var(--color-primary)" : ""}">
+                ${isPlayingNow ? `<div class="flex items-end gap-0.5 h-4"><span class="w-1 bg-white equalizer-bar"></span><span class="w-1 bg-white equalizer-bar"></span><span class="w-1 bg-white equalizer-bar"></span></div>` : surah.number}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h4 class="font-bold text-sm sm:text-base truncate">${surah.name}</h4>
+                  ${hasCustom ? `<span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-500/15 text-amber-600 font-bold">Kustom</span>` : ""}
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${surah.meaning} • ${surah.verses} Ayat • ${surah.type}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="arabic-text text-xl sm:text-2xl font-bold text-slate-700 dark:text-slate-200 hidden sm:inline">${surah.arabic}</span>
+              <button onclick="toggleFavorite(${surah.number}, event)" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+                <i data-lucide="heart" class="w-4 h-4 ${isFav ? "fill-rose-500 text-rose-500" : ""}"></i>
+              </button>
+              <button onclick="openAddToPlaylistModal(${surah.number}, event)" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hidden sm:inline-flex">
+                <i data-lucide="list-plus" class="w-4 h-4"></i>
+              </button>
+              <button onclick="event.stopPropagation(); playSurah(${surah.number})" class="w-9 h-9 rounded-xl text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform" style="background-color: var(--color-btn);">
+                <i data-lucide="${isPlayingNow ? "pause" : "play"}" class="w-4 h-4 fill-current"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Grid Card Mode
+      return `
+        <div onclick="openSurahModal(${surah.number})" class="group relative flex flex-col justify-between p-4 rounded-2xl bg-white dark:bg-slate-900 border ${isCurrent ? "border-emerald-500 ring-2 ring-emerald-500/20" : "border-slate-200/80 dark:border-slate-800"} hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${isCurrent ? "text-white" : "bg-slate-100 dark:bg-slate-800"}" style="${isCurrent ? "background-color: var(--color-primary)" : ""}">
+              ${isPlayingNow ? `<div class="flex items-end gap-0.5 h-3.5"><span class="w-0.5 bg-white equalizer-bar"></span><span class="w-0.5 bg-white equalizer-bar"></span><span class="w-0.5 bg-white equalizer-bar"></span></div>` : surah.number}
+            </div>
+            <span class="arabic-text text-2xl font-bold text-slate-800 dark:text-slate-100">${surah.arabic}</span>
+          </div>
+
+          <div class="mb-3">
+            <div class="flex items-center gap-1.5">
+              <h4 class="font-bold text-base truncate">${surah.name}</h4>
+              ${hasCustom ? `<span class="w-2 h-2 rounded-full bg-amber-500" title="Audio Kustom"></span>` : ""}
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${surah.meaning}</p>
+          </div>
+
+          <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800">
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${surah.verses} Ayat • ${surah.type}</span>
+            <div class="flex items-center gap-1">
+              <button onclick="toggleFavorite(${surah.number}, event)" title="Favorit" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+                <i data-lucide="heart" class="w-4 h-4 ${isFav ? "fill-rose-500 text-rose-500" : ""}"></i>
+              </button>
+              <button onclick="openAddToPlaylistModal(${surah.number}, event)" title="Tambah ke Playlist" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+              <button onclick="event.stopPropagation(); playSurah(${surah.number})" title="Putar Surah" class="w-8 h-8 rounded-xl text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform" style="background-color: var(--color-btn);">
+                <i data-lucide="${isPlayingNow ? "pause" : "play"}" class="w-3.5 h-3.5 fill-current"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- 1. HOME VIEW --- */
+    function renderHomeView() {
+      const cfg = state.config;
+      const activeQari = getQariById(state.activeQariId);
+      const lastSurah = state.lastSession ? getSurahByNumber(state.lastSession.surahNumber) : null;
+      const lastQari = state.lastSession ? getQariById(state.lastSession.qariId) : null;
+
+      const heroBgStyle = cfg.heroBannerImage
+        ? `background-image: linear-gradient(to right, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.65)), url('${cfg.heroBannerImage}'); background-size: cover; background-position: center;`
+        : `background: linear-gradient(135deg, ${cfg.colors.primary}, #0f172a);`;
+
+      return `
+        <div class="space-y-8">
+          ${cfg.showHeroBanner ? `
+            <section class="rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden islamic-pattern" style="${heroBgStyle}">
+              <div class="max-w-2xl relative z-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold mb-4">
+                  <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                  Qari Aktif: ${activeQari?.name || ""}
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3">${cfg.heroTitle}</h2>
+                <p class="text-sm sm:text-base text-slate-200 leading-relaxed mb-6">${cfg.heroSubtitle}</p>
+                <div class="flex flex-wrap items-center gap-3">
+                  <button onclick="playSurah(1)" class="px-6 py-3 rounded-2xl bg-white text-slate-900 font-bold text-sm shadow-lg hover:scale-105 transition-transform flex items-center gap-2">
+                    <i data-lucide="play" class="w-4 h-4 fill-current"></i> ${cfg.heroButtonText}
+                  </button>
+                  <button onclick="navigateTo('surahs')" class="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold text-sm transition-colors">
+                    Jelajahi 114 Surah
+                  </button>
+                </div>
+              </div>
+            </section>
+          ` : ""}
+
+          ${lastSurah ? `
+            <section class="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold shrink-0" style="background-color: var(--color-accent);">
+                  <i data-lucide="headphones" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Lanjutkan Mendengarkan</span>
+                  <h3 class="font-bold text-base sm:text-lg">Surah ${lastSurah.name} <span class="arabic-text text-lg ml-1">(${lastSurah.arabic})</span></h3>
+                  <p class="text-xs text-slate-500">${lastQari?.name || ""} • Berhenti pada menit ${formatTime(state.lastSession.currentTime)}</p>
+                </div>
+              </div>
+              <button onclick="playSurah(${lastSurah.number}, '${state.lastSession.qariId}', ${state.lastSession.currentTime})" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm hover:opacity-95" style="background-color: var(--color-btn);">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i> Lanjutkan
+              </button>
+            </section>
+          ` : ""}
+
+          ${cfg.showCuratedSection && state.curatedPlaylists.length > 0 ? `
+            <section>
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-lg sm:text-xl font-extrabold">Kategori & Playlist Pilihan</h3>
+                  <p class="text-xs text-slate-500">Kurasi surah pilihan untuk menemani aktivitas harian Anda</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                ${state.curatedPlaylists.map(cp => `
+                  <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:shadow-md transition-all flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">${cp.surahs.length} Surah</span>
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+                      </div>
+                      <h4 class="font-bold text-base mb-1">${cp.title}</h4>
+                      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">${cp.desc}</p>
+                    </div>
+                    <button onclick="playSurah(${cp.surahs[0] || 1}, null, 0, ${JSON.stringify(cp.surahs)})" class="w-full py-2.5 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-2 hover:opacity-95" style="background-color: var(--color-btn);">
+                      <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Putar Playlist
+                    </button>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+          ` : ""}
+
+          <!-- Qari Quick Bar -->
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg sm:text-xl font-extrabold">Pilih Qari Favorit</h3>
+              <button onclick="navigateTo('qaris')" class="text-xs font-bold hover:underline" style="color: var(--color-primary);">Lihat Semua Qari →</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              ${state.qaris.slice(0, 5).map(q => {
+                const active = q.id === state.activeQariId;
+                return `
+                  <div onclick="changeActiveQari('${q.id}')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border ${active ? "border-emerald-500 ring-2 ring-emerald-500/20" : "border-slate-200/80 dark:border-slate-800"} cursor-pointer hover:shadow-md transition-all text-center">
+                    <img src="${q.avatar}" alt="${q.name}" class="w-14 h-14 rounded-full mx-auto mb-2.5 object-cover border-2 ${active ? "border-emerald-500" : "border-transparent"}" onerror="this.src='https://ui-avatars.com/api/?name=Qari&background=059669&color=fff'" />
+                    <h4 class="font-bold text-xs line-clamp-1">${q.name}</h4>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${q.origin}</p>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </section>
+
+          <!-- Popular / Quick Surahs -->
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-lg sm:text-xl font-extrabold">Daftar Surah Populer</h3>
+                <p class="text-xs text-slate-500">Klik surah untuk melihat info detail atau putar langsung</p>
+              </div>
+              <button onclick="navigateTo('surahs')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700">
+                Semua 114 Surah
+              </button>
+            </div>
+            <div class="${cfg.layoutMode === "list" ? "space-y-2.5" : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"}">
+              ${[1, 2, 18, 36, 55, 56, 67, 78, 112, 113, 114].map(n => getSurahByNumber(n)).filter(Boolean).map(s => renderSurahItem(s)).join("")}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* --- 2. ALL 114 SURAHS VIEW --- */
+    function renderSurahsView() {
+      const q = state.searchQuery;
+      const filtered = state.surahs.filter(s => {
+        const matchSearch = !q ||
+          s.name.toLowerCase().includes(q) ||
+          s.meaning.toLowerCase().includes(q) ||
+          String(s.number) === q;
+        const matchType = state.filterRevelation === "ALL" || s.type === state.filterRevelation;
+        return matchSearch && matchType;
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold">Koleksi Murottal (${filtered.length} Surah)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Qari aktif saat ini: <strong class="text-emerald-600 dark:text-emerald-400">${getQariById(state.activeQariId)?.name}</strong></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="changeActiveQari(this.value)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold outline-none">
+                ${state.qaris.map(qr => `<option value="${qr.id}" ${qr.id === state.activeQariId ? "selected" : ""}>Qari: ${qr.name}</option>`).join("")}
+              </select>
+              <div class="flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs font-semibold">
+                ${["ALL", "Makkiyah", "Madaniyah"].map(t => `
+                  <button onclick="state.filterRevelation='${t}'; renderCurrentRoute()" class="px-3 py-1.5 rounded-lg transition-all ${state.filterRevelation === t ? "bg-white dark:bg-slate-700 shadow-sm" : "text-slate-500"}">
+                    ${t === "ALL" ? "Semua" : t}
+                  </button>
+                `).join("")}
+              </div>
+              <button onclick="toggleLayoutMode()" title="Ubah Tampilan Grid/List" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+                <i data-lucide="${state.config.layoutMode === "grid" ? "list" : "layout-grid"}" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+              <i data-lucide="search-x" class="w-12 h-12 mx-auto text-slate-400 mb-3"></i>
+              <h3 class="font-bold text-lg">Surah tidak ditemukan</h3>
+              <p class="text-xs text-slate-500">Coba kata kunci pencarian lain atau reset filter.</p>
+            </div>
+          ` : `
+            <div class="${state.config.layoutMode === "list" ? "space-y-2.5" : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"}">
+              ${filtered.map(s => renderSurahItem(s)).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    async function toggleLayoutMode() {
+      state.config.layoutMode = state.config.layoutMode === "grid" ? "list" : "grid";
+      await dbSet("config", state.config);
+      renderCurrentRoute();
+    }
+
+    /* --- 3. QARIS VIEW --- */
+    function renderQarisView() {
+      const q = state.searchQuery;
+      const list = state.qaris.filter(item => !q || item.name.toLowerCase().includes(q) || item.origin.toLowerCase().includes(q));
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-2xl font-extrabold">Daftar Qari Murottal</h2>
+            <p class="text-xs text-slate-500">Pilih Qari untuk mendengarkan seluruh 114 surah dengan gaya bacaan pilihan Anda</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${list.map(qari => {
+              const isActive = qari.id === state.activeQariId;
+              return `
+                <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border ${isActive ? "border-emerald-500 ring-2 ring-emerald-500/20" : "border-slate-200/80 dark:border-slate-800"} flex flex-col justify-between shadow-sm">
+                  <div class="flex items-center gap-4 mb-4">
+                    <img src="${qari.avatar}" alt="${qari.name}" class="w-16 h-16 rounded-2xl object-cover shadow" onerror="this.src='https://ui-avatars.com/api/?name=Qari&background=059669&color=fff'" />
+                    <div>
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${qari.origin}</span>
+                      <h3 class="font-bold text-base mt-1">${qari.name}</h3>
+                      <p class="text-xs text-slate-500">${qari.style}</p>
+                    </div>
+                  </div>
+                  <div class="flex gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <button onclick="changeActiveQari('${qari.id}'); navigateTo('surahs')" class="flex-1 py-2.5 rounded-xl text-xs font-bold ${isActive ? "bg-emerald-500/15 text-emerald-600" : "bg-slate-100 dark:bg-slate-800"}">
+                      ${isActive ? "✓ Qari Aktif" : "Pilih Qari"}
+                    </button>
+                    <button onclick="playSurah(1, '${qari.id}')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white flex items-center gap-1.5" style="background-color: var(--color-btn);">
+                      <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Putar
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- 4. FAVORITES VIEW --- */
+    function renderFavoritesView() {
+      const favSurahs = state.favorites.map(n => getSurahByNumber(n)).filter(Boolean);
+      return `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-2xl font-extrabold">Surah Favorit Saya</h2>
+              <p class="text-xs text-slate-500">${favSurahs.length} surah tersimpan dalam daftar favorit</p>
+            </div>
+            ${favSurahs.length > 0 ? `
+              <button onclick="playSurah(${favSurahs[0].number}, null, 0, ${JSON.stringify(state.favorites)})" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white flex items-center gap-2" style="background-color: var(--color-btn);">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i> Putar Semua Favorit
+              </button>
+            ` : ""}
+          </div>
+
+          ${favSurahs.length === 0 ? `
+            <div class="text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+              <i data-lucide="heart" class="w-12 h-12 mx-auto text-slate-300 mb-3"></i>
+              <h3 class="font-bold text-lg">Belum ada surah favorit</h3>
+              <p class="text-xs text-slate-500 mb-4">Klik ikon hati pada kartu surah untuk menyimpannya di sini.</p>
+              <button onclick="navigateTo('surahs')" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white" style="background-color: var(--color-btn);">Jelajahi Surah</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+              ${favSurahs.map(s => renderSurahItem(s)).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    /* --- 5. USER PLAYLISTS VIEW --- */
+    function renderPlaylistsView() {
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800">
+            <div>
+              <h2 class="text-2xl font-extrabold">Playlist Pribadi Saya</h2>
+              <p class="text-xs text-slate-500">Buat daftar putar surah pilihan Anda sendiri untuk murojaah atau ketenangan hati</p>
+            </div>
+            <div class="flex gap-2">
+              <input id="newPlaylistInput" type="text" placeholder="Nama playlist baru..." class="px-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+              <button onclick="createUserPlaylistFromPage()" class="px-4 py-2 rounded-xl text-sm font-bold text-white shrink-0" style="background-color: var(--color-btn);">+ Buat</button>
+            </div>
+          </div>
+
+          ${state.userPlaylists.length === 0 ? `
+            <div class="text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+              <i data-lucide="list-music" class="w-12 h-12 mx-auto text-slate-300 mb-3"></i>
+              <h3 class="font-bold text-lg">Belum ada playlist pribadi</h3>
+              <p class="text-xs text-slate-500">Buat playlist baru di atas atau klik ikon (+) pada surah mana pun.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              ${state.userPlaylists.map(pl => `
+                <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <h3 class="font-bold text-lg">${pl.name}</h3>
+                      <p class="text-xs text-slate-500">${pl.surahs.length} Surah dalam playlist</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      ${pl.surahs.length > 0 ? `
+                        <button onclick="playSurah(${pl.surahs[0]}, null, 0, ${JSON.stringify(pl.surahs)})" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-1.5" style="background-color: var(--color-btn);">
+                          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Putar
+                        </button>
+                      ` : ""}
+                      <button onclick="deleteUserPlaylist('${pl.id}')" class="p-2 rounded-xl text-rose-500 hover:bg-rose-500/10">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5 max-h-56 overflow-y-auto">
+                    ${pl.surahs.length === 0 ? `<p class="text-xs text-slate-400 italic">Playlist kosong.</p>` : pl.surahs.map(num => {
+                      const s = getSurahByNumber(num);
+                      return `
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs">
+                          <span class="font-semibold">${s.number}. ${s.name} <span class="text-slate-400">(${s.meaning})</span></span>
+                          <div class="flex items-center gap-1">
+                            <button onclick="playSurah(${s.number}, null, 0, ${JSON.stringify(pl.surahs)})" class="p-1.5 text-emerald-600 hover:bg-emerald-500/10 rounded-lg"><i data-lucide="play" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="toggleSurahInUserPlaylist('${pl.id}', ${s.number})" class="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                          </div>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    async function createUserPlaylistFromPage() {
+      const inp = document.getElementById("newPlaylistInput");
+      const name = inp.value.trim();
+      if (!name) return;
+      state.userPlaylists.push({ id: "pl_" + Date.now(), name, surahs: [] });
+      await dbSet("userPlaylists", state.userPlaylists);
+      renderCurrentRoute();
+      showToast(`Playlist "${name}" dibuat`);
+    }
+
+    async function deleteUserPlaylist(id) {
+      state.userPlaylists = state.userPlaylists.filter(p => p.id !== id);
+      await dbSet("userPlaylists", state.userPlaylists);
+      renderCurrentRoute();
+      showToast("Playlist dihapus");
+    }
+
+    /* --- 6. HISTORY VIEW --- */
+    function renderHistoryView() {
+      return `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-2xl font-extrabold">Riwayat Pemutaran</h2>
+              <p class="text-xs text-slate-500">Daftar murottal yang terakhir Anda dengarkan</p>
+            </div>
+            ${state.history.length > 0 ? `
+              <button onclick="clearHistory()" class="px-4 py-2 rounded-xl bg-rose-500/10 text-rose-600 text-xs font-bold hover:bg-rose-500/20">
+                Hapus Riwayat
+              </button>
+            ` : ""}
+          </div>
+
+          ${state.history.length === 0 ? `
+            <div class="text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+              <i data-lucide="history" class="w-12 h-12 mx-auto text-slate-300 mb-3"></i>
+              <h3 class="font-bold text-lg">Belum ada riwayat pemutaran</h3>
+              <p class="text-xs text-slate-500">Mulai putar surah Al-Qur'an untuk mencatat riwayat otomatis.</p>
+            </div>
+          ` : `
+            <div class="space-y-2.5">
+              ${state.history.map(item => {
+                const s = getSurahByNumber(item.surahNumber);
+                const q = getQariById(item.qariId);
+                const dateStr = new Date(item.timestamp).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+                return `
+                  <div class="flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                    <div class="flex items-center gap-3.5">
+                      <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold text-sm">${s.number}</div>
+                      <div>
+                        <h4 class="font-bold text-sm">${s.name} <span class="arabic-text text-base ml-1">(${s.arabic})</span></h4>
+                        <p class="text-xs text-slate-500">${q?.name || ""} • ${dateStr}</p>
+                      </div>
+                    </div>
+                    <button onclick="playSurah(${s.number}, '${item.qariId}')" class="px-4 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-1.5" style="background-color: var(--color-btn);">
+                      <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Putar Lagi
+                    </button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    async function clearHistory() {
+      state.history = [];
+      await dbSet("history", []);
+      renderCurrentRoute();
+      showToast("Riwayat pemutaran dibersihkan");
+    }
+
+    /* --- 7. ABOUT & PROFILE VIEW --- */
+    function renderAboutView() {
+      const cfg = state.config;
+      return `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
+              Profil & Informasi Aplikasi
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold">${cfg.aboutTitle}</h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">${cfg.aboutDescription}</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <h3 class="font-bold text-lg flex items-center gap-2"><i data-lucide="phone" class="w-5 h-5" style="color: var(--color-primary);"></i> Kontak Resmi</h3>
+              <div class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                <p><strong>WhatsApp:</strong> ${cfg.contact.whatsapp}</p>
+                <p><strong>Email:</strong> ${cfg.contact.email}</p>
+                <p><strong>Alamat:</strong> ${cfg.contact.address}</p>
+              </div>
+            </div>
+
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <h3 class="font-bold text-lg flex items-center gap-2"><i data-lucide="share-2" class="w-5 h-5" style="color: var(--color-primary);"></i> Media Sosial & Tautan</h3>
+              <div class="flex flex-wrap gap-2 pt-1">
+                ${cfg.socials.instagram ? `<a href="${cfg.socials.instagram}" target="_blank" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:opacity-80">Instagram</a>` : ""}
+                ${cfg.socials.youtube ? `<a href="${cfg.socials.youtube}" target="_blank" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:opacity-80">YouTube</a>` : ""}
+                ${cfg.socials.telegram ? `<a href="${cfg.socials.telegram}" target="_blank" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:opacity-80">Telegram</a>` : ""}
+                ${cfg.socials.website ? `<a href="${cfg.socials.website}" target="_blank" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:opacity-80">Website</a>` : ""}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- SURAH DETAIL MODAL --- */
+    function openSurahModal(surahNumber) {
+      const s = getSurahByNumber(surahNumber);
+      const isFav = state.favorites.includes(s.number);
+      const modal = document.getElementById("surahModal");
+      const content = document.getElementById("surahModalContent");
+
+      content.innerHTML = `
+        <div class="text-center pb-5 border-b border-slate-200 dark:border-slate-800">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mb-2">
+            Surah ke-${s.number} • ${s.type} • ${s.verses} Ayat
+          </span>
+          <div class="arabic-text text-4xl font-bold my-2" style="color: var(--color-primary);">${s.arabic}</div>
+          <h3 class="text-2xl font-extrabold">${s.name}</h3>
+          <p class="text-sm text-slate-500 font-medium">"${s.meaning}"</p>
+        </div>
+
+        <div class="py-4 border-b border-slate-200 dark:border-slate-800">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Ringkasan & Kandungan Surah</h4>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${s.desc || "Tidak ada deskripsi tambahan."}</p>
+        </div>
+
+        <div class="py-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Pilih Qari untuk Memutar Surah Ini</h4>
+          <div class="space-y-2 max-h-60 overflow-y-auto">
+            ${state.qaris.map(q => {
+              const hasCustom = Boolean(state.customAudioMap[`${q.id}_${s.number}`]);
+              return `
+                <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <img src="${q.avatar}" class="w-9 h-9 rounded-full object-cover" onerror="this.src='https://ui-avatars.com/api/?name=Qari&background=059669&color=fff'" />
+                    <div class="min-w-0">
+                      <div class="font-bold text-xs sm:text-sm truncate">${q.name}</div>
+                      <div class="text-[11px] text-slate-500">${hasCustom ? "Audio Kustom Tersedia" : q.origin}</div>
+                    </div>
+                  </div>
+                  <button onclick="playSurah(${s.number}, '${q.id}'); closeSurahModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-1.5 shrink-0" style="background-color: var(--color-btn);">
+                    <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Putar
+                  </button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="flex gap-3 pt-3">
+          <button onclick="toggleFavorite(${s.number}); openSurahModal(${s.number})" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold flex items-center justify-center gap-2">
+            <i data-lucide="heart" class="w-4 h-4 ${isFav ? "fill-rose-500 text-rose-500" : ""}"></i> ${isFav ? "Tersimpan di Favorit" : "Tambah Favorit"}
+          </button>
+          <button onclick="closeSurahModal(); openAddToPlaylistModal(${s.number})" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold flex items-center justify-center gap-2">
+            <i data-lucide="list-plus" class="w-4 h-4"></i> Simpan ke Playlist
+          </button>
+        </div>
+      `;
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeSurahModal() {
+      const modal = document.getElementById("surahModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    /*************************************************************************
+     * 9. PANEL ADMIN KHUSUS PEMILIK (FULL CMS)
+     *************************************************************************/
+    function renderAdminView() {
+      if (!state.isAdminLoggedIn) {
+        return `
+          <div class="max-w-md mx-auto my-8 p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl">
+            <div class="w-14 h-14 rounded-2xl text-white flex items-center justify-center mx-auto mb-4 shadow-md" style="background-color: var(--color-primary);">
+              <i data-lucide="shield-lock" class="w-7 h-7"></i>
+            </div>
+            <h2 class="text-2xl font-extrabold text-center mb-1">Login Panel Pemilik</h2>
+            <p class="text-xs text-slate-500 text-center mb-6">Masuk untuk mengelola seluruh identitas, tema, qari, dan koleksi audio website</p>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold mb-1.5">Username Pemilik</label>
+                <input id="adminUserInput" type="text" required placeholder="Masukkan username" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1.5">Password</label>
+                <input id="adminPassInput" type="password" required placeholder="Masukkan password" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl text-white font-bold text-sm shadow-md hover:opacity-95" style="background-color: var(--color-btn);">
+                Masuk ke Dashboard Admin
+              </button>
+            </form>
+
+            <div class="mt-5 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300">
+              <strong>Info Akun Default:</strong><br/>
+              Username: <code class="font-bold">${state.config.adminCredentials.username}</code> | Password: <code class="font-bold">${state.config.adminCredentials.password}</code>
+            </div>
+          </div>
+        `;
+      }
+
+      const tabs = [
+        { id: "identity", label: "Identitas & Konten", icon: "globe" },
+        { id: "theme", label: "Tampilan & Tema", icon: "palette" },
+        { id: "audio", label: "Qari & Koleksi Audio", icon: "mic" },
+        { id: "surahs", label: "Kelola 114 Surah", icon: "book-open" },
+        { id: "curated", label: "Kategori & Playlist", icon: "sparkles" },
+        { id: "backup", label: "Database & Keamanan", icon: "database" }
+      ];
+
+      return `
+        <div class="space-y-6">
+          <!-- Admin Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 uppercase">Mode Pemilik Aktif</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold mt-1">Dashboard CMS ${state.config.appName}</h2>
+              <p class="text-xs text-slate-500">Setiap perubahan disimpan permanen dan langsung tampil di seluruh halaman.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="navigateTo('home')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Lihat Website</button>
+              <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-rose-500/10 text-rose-600 text-xs font-bold">Keluar Admin</button>
+            </div>
+          </div>
+
+          <!-- Admin Navigation Tabs -->
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            ${tabs.map(t => `
+              <button onclick="state.adminTab='${t.id}'; renderCurrentRoute()" class="px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all ${state.adminTab === t.id ? "text-white shadow" : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"}" style="${state.adminTab === t.id ? "background-color: var(--color-primary)" : ""}">
+                <i data-lucide="${t.icon}" class="w-4 h-4"></i> ${t.label}
+              </button>
+            `).join("")}
+          </div>
+
+          <!-- Tab Content -->
+          <div>
+            ${renderAdminTabContent()}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("adminUserInput").value.trim();
+      const p = document.getElementById("adminPassInput").value.trim();
+      if (u === state.config.adminCredentials.username && p === state.config.adminCredentials.password) {
+        state.isAdminLoggedIn = true;
+        sessionStorage.setItem("mk_admin_auth", "true");
+        showToast("Berhasil masuk ke Dashboard Pemilik");
+        renderCurrentRoute();
+      } else {
+        showToast("Username atau password salah!", "error");
+      }
+    }
+
+    function logoutAdmin() {
+      state.isAdminLoggedIn = false;
+      sessionStorage.removeItem("mk_admin_auth");
+      showToast("Anda telah keluar dari Panel Admin");
+      navigateTo("home");
+    }
+
+    function renderAdminTabContent() {
+      const cfg = state.config;
+      switch (state.adminTab) {
+        case "identity":
+          return `
+            <form onsubmit="saveAdminIdentity(event)" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                <h3 class="font-bold text-lg border-b border-slate-100 dark:border-slate-800 pb-2">Identitas Utama Website</h3>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Nama Aplikasi / Website</label>
+                  <input id="cmsAppName" type="text" value="${cfg.appName}" required class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Tagline Singkat</label>
+                  <input id="cmsTagline" type="text" value="${cfg.tagline}" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Logo Website (Upload File Gambar atau Masukkan URL)</label>
+                  <div class="flex gap-2">
+                    <input id="cmsLogoUrl" type="text" value="${cfg.logoUrl}" placeholder="URL logo atau kosongkan..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+                    <label class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold cursor-pointer shrink-0">
+                      Upload
+                      <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'cmsLogoUrl')" />
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Favicon Website (Upload Ikon atau URL)</label>
+                  <div class="flex gap-2">
+                    <input id="cmsFaviconUrl" type="text" value="${cfg.faviconUrl}" placeholder="URL favicon..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+                    <label class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold cursor-pointer shrink-0">
+                      Upload
+                      <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'cmsFaviconUrl')" />
+                    </label>
+                  </div>
+                </div>
+
+                <h3 class="font-bold text-lg border-b border-slate-100 dark:border-slate-800 pb-2 pt-2">Konten Hero Banner Halaman Utama</h3>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Judul Utama Hero</label>
+                  <input id="cmsHeroTitle" type="text" value="${cfg.heroTitle}" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Deskripsi Hero</label>
+                  <textarea id="cmsHeroSub" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">${cfg.heroSubtitle}</textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Teks Tombol Hero</label>
+                  <input id="cmsHeroBtn" type="text" value="${cfg.heroButtonText}" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+                </div>
+              </div>
+
+              <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                <h3 class="font-bold text-lg border-b border-slate-100 dark:border-slate-800 pb-2">Halaman Profil & Kontak</h3>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Judul Halaman Tentang</label>
+                  <input id="cmsAboutTitle" type="text" value="${cfg.aboutTitle}" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Deskripsi Lengkap Profil Aplikasi</label>
+                  <textarea id="cmsAboutDesc" rows="4" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">${cfg.aboutDescription}</textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Nomor WhatsApp</label>
+                    <input id="cmsWa" type="text" value="${cfg.contact.whatsapp}" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Email Resmi</label>
+                    <input id="cmsEmail" type="text" value="${cfg.contact.email}" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Alamat / Lokasi</label>
+                  <input id="cmsAddress" type="text" value="${cfg.contact.address}" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Link Instagram</label>
+                    <input id="cmsIg" type="text" value="${cfg.socials.instagram}" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Link YouTube</label>
+                    <input id="cmsYt" type="text" value="${cfg.socials.youtube}" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Link Telegram</label>
+                    <input id="cmsTg" type="text" value="${cfg.socials.telegram}" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Link Website</label>
+                    <input id="cmsWeb" type="text" value="${cfg.socials.website}" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+                  </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl text-white font-bold text-sm shadow-md" style="background-color: var(--color-btn);">
+                  Simpan Semua Perubahan Identitas
+                </button>
+              </div>
+            </form>
+          `;
+
+        case "theme":
+          return `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5">
+                <h3 class="font-bold text-lg">Pilih Preset Tema Desain</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${THEME_PRESETS.map(p => `
+                    <button type="button" onclick="applyThemePreset('${p.id}')" class="p-3.5 rounded-2xl border ${cfg.themeId === p.id ? "border-emerald-500 ring-2 ring-emerald-500/20" : "border-slate-200 dark:border-slate-800"} flex items-center justify-between text-left">
+                      <div>
+                        <div class="font-bold text-xs">${p.name}</div>
+                        <div class="flex gap-1.5 mt-1.5">
+                          <span class="w-4 h-4 rounded-full" style="background:${p.primary}"></span>
+                          <span class="w-4 h-4 rounded-full" style="background:${p.accent}"></span>
+                          <span class="w-4 h-4 rounded-full border" style="background:${p.bgLight}"></span>
+                        </div>
+                      </div>
+                      ${cfg.themeId === p.id ? `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500"></i>` : ""}
+                    </button>
+                  `).join("")}
+                </div>
+
+                <h3 class="font-bold text-lg pt-2">Kustomisasi Warna Manual</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                  <div>
+                    <label class="block font-bold mb-1">Warna Utama</label>
+                    <input id="colPrimary" type="color" value="${cfg.colors.primary}" class="w-full h-10 rounded-xl cursor-pointer" />
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1">Warna Aksen</label>
+                    <input id="colAccent" type="color" value="${cfg.colors.accent}" class="w-full h-10 rounded-xl cursor-pointer" />
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1">Warna Tombol</label>
+                    <input id="colBtn" type="color" value="${cfg.colors.btn}" class="w-full h-10 rounded-xl cursor-pointer" />
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1">Latar Mode Terang</label>
+                    <input id="colBgLight" type="color" value="${cfg.colors.bgLight}" class="w-full h-10 rounded-xl cursor-pointer" />
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1">Latar Mode Gelap</label>
+                    <input id="colBgDark" type="color" value="${cfg.colors.bgDark}" class="w-full h-10 rounded-xl cursor-pointer" />
+                  </div>
+                  <div>
+                    <label class="block font-bold mb-1">Teks Utama</label>
+                    <input id="colTextLight" type="color" value="${cfg.colors.textLight}" class="w-full h-10 rounded-xl cursor-pointer" />
+                  </div>
+                </div>
+                <button onclick="saveCustomColors()" class="w-full py-2.5 rounded-xl text-white font-bold text-xs" style="background-color: var(--color-btn);">Terapkan Warna Kustom</button>
+              </div>
+
+              <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5">
+                <h3 class="font-bold text-lg">Tata Letak & Gambar Banner</h3>
+                <div>
+                  <label class="block text-xs font-bold mb-1.5">Gambar Banner Hero (URL atau Upload Gambar)</label>
+                  <div class="flex gap-2">
+                    <input id="cmsBannerImg" type="text" value="${cfg.heroBannerImage}" placeholder="URL gambar banner..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+                    <label class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold cursor-pointer shrink-0">
+                      Upload
+                      <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'cmsBannerImg')" />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="space-y-3 pt-2">
+                  <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 cursor-pointer">
+                    <span class="text-xs font-bold">Mode Gelap (Dark Mode)</span>
+                    <input type="checkbox" ${cfg.darkMode ? "checked" : ""} onchange="toggleDarkMode()" class="w-4 h-4 accent-emerald-600" />
+                  </label>
+                  <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 cursor-pointer">
+                    <span class="text-xs font-bold">Tampilkan Hero Banner di Beranda</span>
+                    <input type="checkbox" ${cfg.showHeroBanner ? "checked" : ""} onchange="toggleConfigFlag('showHeroBanner', this.checked)" class="w-4 h-4 accent-emerald-600" />
+                  </label>
+                  <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 cursor-pointer">
+                    <span class="text-xs font-bold">Tampilkan Kategori & Playlist Pilihan</span>
+                    <input type="checkbox" ${cfg.showCuratedSection ? "checked" : ""} onchange="toggleConfigFlag('showCuratedSection', this.checked)" class="w-4 h-4 accent-emerald-600" />
+                  </label>
+                  <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between">
+                    <span class="text-xs font-bold">Tata Letak Daftar Surah Default</span>
+                    <select onchange="setDefaultLayoutMode(this.value)" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-xs font-bold">
+                      <option value="grid" ${cfg.layoutMode === "grid" ? "selected" : ""}>Kartu Grid</option>
+                      <option value="list" ${cfg.layoutMode === "list" ? "selected" : ""}>Daftar List</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button onclick="saveBannerImage()" class="w-full py-2.5 rounded-xl text-white font-bold text-xs" style="background-color: var(--color-btn);">Simpan Pengaturan Banner</button>
+              </div>
+            </div>
+          `;
+
+        case "audio":
+          return `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <!-- Manage Qaris -->
+              <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                <h3 class="font-bold text-lg">Tambah / Edit Profil Qari</h3>
+                <form onsubmit="saveQariForm(event)" class="space-y-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl">
+                  <input id="qariEditId" type="hidden" value="" />
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-[11px] font-bold mb-1">Nama Qari</label>
+                      <input id="qariName" type="text" required placeholder="Cth: Syaikh Sa'ad Al-Ghamdi" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-xs outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold mb-1">Asal Negara / Gelar</label>
+                      <input id="qariOrigin" type="text" required placeholder="Cth: Arab Saudi" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-xs outline-none" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold mb-1">Karakter / Gaya Bacaan</label>
+                    <input id="qariStyle" type="text" placeholder="Cth: Murattal Tenang & Fasih" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-xs outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold mb-1">Foto Qari (URL atau Upload Foto)</label>
+                    <div class="flex gap-2">
+                      <input id="qariAvatar" type="text" placeholder="URL foto avatar..." class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-xs outline-none" />
+                      <label class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold cursor-pointer">
+                        Upload
+                        <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'qariAvatar')" />
+                      </label>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold mb-1">Template URL Audio MP3 (Gunakan {surah} untuk nomor 1-114)</label>
+                    <input id="qariTemplate" type="text" required value="https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/{surah}.mp3" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-xs outline-none" />
+                  </div>
+                  <div class="flex gap-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl text-white font-bold text-xs" style="background-color: var(--color-btn);">Simpan Qari</button>
+                    <button type="button" onclick="resetQariForm()" class="px-3 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">Reset</button>
+                  </div>
+                </form>
+
+                <div class="space-y-2 max-h-72 overflow-y-auto">
+                  ${state.qaris.map(q => `
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <img src="${q.avatar}" class="w-10 h-10 rounded-full object-cover" />
+                        <div class="min-w-0">
+                          <div class="font-bold text-xs truncate">${q.name}</div>
+                          <div class="text-[11px] text-slate-500 truncate">${q.origin}</div>
+                        </div>
+                      </div>
+                      <div class="flex gap-1">
+                        <button onclick="editQari('${q.id}')" class="p-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold">Edit</button>
+                        ${state.qaris.length > 1 ? `<button onclick="deleteQari('${q.id}')" class="p-2 rounded-lg text-rose-500 hover:bg-rose-500/10 text-xs font-bold">Hapus</button>` : ""}
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <!-- Upload / Override Audio per Surah -->
+              <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                <h3 class="font-bold text-lg">Upload Audio Sendiri / Ganti Link Audio Surah</h3>
+                <p class="text-xs text-slate-500">Unggah file MP3/WAV dari perangkat Anda (tersimpan permanen di IndexedDB) atau masukkan URL MP3 khusus untuk surah dan qari tertentu.</p>
+
+                <form onsubmit="saveCustomSurahAudio(event)" class="space-y-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-[11px] font-bold mb-1">Pilih Qari</label>
+                      <select id="customAudioQari" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-xs font-semibold outline-none">
+                        ${state.qaris.map(q => `<option value="${q.id}">${q.name}</option>`).join("")}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold mb-1">Pilih Surah</label>
+                      <select id="customAudioSurah" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-xs font-semibold outline-none">
+                        ${state.surahs.map(s => `<option value="${s.number}">${s.number}. ${s.name}</option>`).join("")}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-[11px] font-bold mb-1">Opsi 1: Upload File Audio Lokal (MP3 / OGG / WAV)</label>
+                    <input id="customAudioFile" type="file" accept="audio/*" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:opacity-90" />
+                  </div>
+
+                  <div>
+                    <label class="block text-[11px] font-bold mb-1">Opsi 2: Atau Masukkan URL Link Audio MP3</label>
+                    <input id="customAudioUrl" type="url" placeholder="https://example.com/audio-surah.mp3" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 text-xs outline-none" />
+                  </div>
+
+                  <button type="submit" class="w-full py-2.5 rounded-xl text-white font-bold text-xs" style="background-color: var(--color-btn);">
+                    Simpan Audio Murottal
+                  </button>
+                </form>
+
+                <div>
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Daftar Audio Kustom Tersimpan (${Object.keys(state.customAudioMap).length})</h4>
+                  <div class="space-y-2 max-h-60 overflow-y-auto">
+                    ${Object.keys(state.customAudioMap).length === 0 ? `<p class="text-xs text-slate-400 italic">Belum ada audio kustom yang diunggah.</p>` : Object.entries(state.customAudioMap).map(([key, info]) => {
+                      const [qId, sNum] = key.split("_");
+                      const q = getQariById(qId);
+                      const s = getSurahByNumber(sNum);
+                      return `
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs">
+                          <div class="min-w-0">
+                            <div class="font-bold truncate">${s?.number}. ${s?.name} — ${q?.name}</div>
+                            <div class="text-[11px] text-slate-500 truncate">${info.type === "blob" ? "File Lokal: " + info.label : "URL: " + info.url}</div>
+                          </div>
+                          <div class="flex gap-1 shrink-0">
+                            <button onclick="playSurah(${sNum}, '${qId}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 font-bold">Tes</button>
+                            <button onclick="deleteCustomAudio('${key}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 font-bold">Hapus</button>
+                          </div>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        case "surahs":
+          return `
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 h-fit">
+                <h3 class="font-bold text-lg">Tambah / Edit Surah</h3>
+                <form onsubmit="saveSurahForm(event)" class="space-y-3">
+                  <input id="surahEditOriginalNum" type="hidden" value="" />
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[11px] font-bold mb-1">Nomor Surah</label>
+                      <input id="sNum" type="number" min="1" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold mb-1">Jumlah Ayat</label>
+                      <input id="sVerses" type="number" min="1" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold mb-1">Nama Latin</label>
+                    <input id="sName" type="text" required placeholder="Al-Fatihah" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold mb-1">Nama Arab</label>
+                    <input id="sArabic" type="text" required placeholder="الفاتحة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm arabic-text outline-none" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[11px] font-bold mb-1">Arti Bahasa Indonesia</label>
+                      <input id="sMeaning" type="text" required placeholder="Pembukaan" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold mb-1">Kategori Wahyu</label>
+                      <select id="sType" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none">
+                        <option value="Makkiyah">Makkiyah</option>
+                        <option value="Madaniyah">Madaniyah</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold mb-1">Deskripsi / Ringkasan Surah</label>
+                    <textarea id="sDesc" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none"></textarea>
+                  </div>
+                  <div class="flex gap-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl text-white font-bold text-xs" style="background-color: var(--color-btn);">Simpan Surah</button>
+                    <button type="button" onclick="resetSurahForm()" class="px-3 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">Reset</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="lg:col-span-2 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                <h3 class="font-bold text-lg">Daftar Seluruh Surah (${state.surahs.length})</h3>
+                <div class="space-y-2 max-h-[540px] overflow-y-auto pr-1">
+                  ${state.surahs.map(s => `
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-xs">
+                      <div>
+                        <span class="font-extrabold">${s.number}. ${s.name}</span> <span class="arabic-text text-base ml-1">(${s.arabic})</span>
+                        <p class="text-[11px] text-slate-500">${s.meaning} • ${s.verses} Ayat • ${s.type}</p>
+                      </div>
+                      <div class="flex gap-1.5">
+                        <button onclick="editSurahItem(${s.number})" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 font-bold">Edit</button>
+                        <button onclick="deleteSurahItem(${s.number})" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-600 font-bold">Hapus</button>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          `;
+
+        case "curated":
+          return `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 h-fit">
+                <h3 class="font-bold text-lg">Buat Kategori / Playlist Unggulan</h3>
+                <form onsubmit="saveCuratedPlaylist(event)" class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Judul Kategori / Playlist</label>
+                    <input id="curTitle" type="text" required placeholder="Cth: Surah Penenang Hati" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Deskripsi Singkat</label>
+                    <input id="curDesc" type="text" required placeholder="Cth: Pilihan surah untuk tadabbur sebelum tidur" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Nomor Surah (Pisahkan dengan koma, cth: 1, 18, 36, 67)</label>
+                    <input id="curSurahs" type="text" required placeholder="1, 18, 36, 55, 67" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+                  </div>
+                  <button type="submit" class="w-full py-2.5 rounded-xl text-white font-bold text-xs" style="background-color: var(--color-btn);">Tambahkan ke Beranda</button>
+                </form>
+              </div>
+
+              <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                <h3 class="font-bold text-lg">Daftar Kategori Aktif di Beranda</h3>
+                ${state.curatedPlaylists.map(cp => `
+                  <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 flex items-start justify-between gap-3">
+                    <div>
+                      <h4 class="font-bold text-sm">${cp.title}</h4>
+                      <p class="text-xs text-slate-500">${cp.desc}</p>
+                      <p class="text-[11px] font-semibold text-emerald-600 mt-1">Surah: ${cp.surahs.join(", ")}</p>
+                    </div>
+                    <button onclick="deleteCuratedPlaylist('${cp.id}')" class="p-2 rounded-xl text-rose-500 hover:bg-rose-500/10">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+
+        case "backup":
+          return `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                <h3 class="font-bold text-lg">Backup & Restore Database</h3>
+                <p class="text-xs text-slate-500">Seluruh pengaturan identitas, tema, daftar surah, qari, playlist, dan favorit tersimpan permanen di database browser (IndexedDB). Unduh cadangan JSON secara berkala.</p>
+
+                <div class="grid grid-cols-3 gap-3 text-center">
+                  <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
+                    <div class="text-xl font-extrabold">${state.surahs.length}</div>
+                    <div class="text-[11px] text-slate-500">Surah</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
+                    <div class="text-xl font-extrabold">${state.qaris.length}</div>
+                    <div class="text-[11px] text-slate-500">Qari</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
+                    <div class="text-xl font-extrabold">${Object.keys(state.customAudioMap).length}</div>
+                    <div class="text-[11px] text-slate-500">Audio Kustom</div>
+                  </div>
+                </div>
+
+                <div class="space-y-2.5 pt-2">
+                  <button onclick="exportBackupJSON()" class="w-full py-3 rounded-xl text-white font-bold text-xs flex items-center justify-center gap-2" style="background-color: var(--color-btn);">
+                    <i data-lucide="download" class="w-4 h-4"></i> Unduh Backup Database (JSON)
+                  </button>
+
+                  <label class="w-full py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="upload" class="w-4 h-4"></i> Restore Data dari File JSON
+                    <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(this)" />
+                  </label>
+
+                  <button onclick="confirmResetAllData()" class="w-full py-3 rounded-xl bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 font-bold text-xs flex items-center justify-center gap-2">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Semua ke Pengaturan Awal
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 h-fit">
+                <h3 class="font-bold text-lg">Keamanan Akun Pemilik</h3>
+                <p class="text-xs text-slate-500">Ubah username dan password untuk mengakses Dashboard Admin.</p>
+                <form onsubmit="updateAdminCredentials(event)" class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Username Baru</label>
+                    <input id="newAdminUser" type="text" required value="${cfg.adminCredentials.username}" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold mb-1">Password Baru</label>
+                    <input id="newAdminPass" type="text" required value="${cfg.adminCredentials.password}" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+                  </div>
+                  <button type="submit" class="w-full py-2.5 rounded-xl text-white font-bold text-xs" style="background-color: var(--color-btn);">Simpan Kredensial Admin</button>
+                </form>
+              </div>
+            </div>
+          `;
+      }
+    }
+
+    /*************************************************************************
+     * 10. ADMIN ACTION HANDLERS (PERSISTENT SAVE)
+     *************************************************************************/
+    function handleImageUpload(inputEl, targetInputId) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById(targetInputId).value = e.target.result;
+        showToast("Gambar berhasil dimuat. Klik Simpan untuk menerapkan.");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveAdminIdentity(e) {
+      e.preventDefault();
+      const c = state.config;
+      c.appName = document.getElementById("cmsAppName").value.trim() || "MurottalKu";
+      c.tagline = document.getElementById("cmsTagline").value.trim();
+      c.logoUrl = document.getElementById("cmsLogoUrl").value.trim();
+      c.faviconUrl = document.getElementById("cmsFaviconUrl").value.trim();
+      c.heroTitle = document.getElementById("cmsHeroTitle").value.trim();
+      c.heroSubtitle = document.getElementById("cmsHeroSub").value.trim();
+      c.heroButtonText = document.getElementById("cmsHeroBtn").value.trim();
+      c.aboutTitle = document.getElementById("cmsAboutTitle").value.trim();
+      c.aboutDescription = document.getElementById("cmsAboutDesc").value.trim();
+      c.contact.whatsapp = document.getElementById("cmsWa").value.trim();
+      c.contact.email = document.getElementById("cmsEmail").value.trim();
+      c.contact.address = document.getElementById("cmsAddress").value.trim();
+      c.socials.instagram = document.getElementById("cmsIg").value.trim();
+      c.socials.youtube = document.getElementById("cmsYt").value.trim();
+      c.socials.telegram = document.getElementById("cmsTg").value.trim();
+      c.socials.website = document.getElementById("cmsWeb").value.trim();
+
+      await dbSet("config", c);
+      applyThemeAndIdentity();
+      renderCurrentRoute();
+      showToast("Identitas & konten website berhasil diperbarui!");
+    }
+
+    async function applyThemePreset(presetId) {
+      const p = THEME_PRESETS.find(item => item.id === presetId);
+      if (!p) return;
+      state.config.themeId = p.id;
+      state.config.colors.primary = p.primary;
+      state.config.colors.accent = p.accent;
+      state.config.colors.bgLight = p.bgLight;
+      state.config.colors.bgDark = p.bgDark;
+      state.config.colors.btn = p.btn;
+
+      await dbSet("config", state.config);
+      applyThemeAndIdentity();
+      renderCurrentRoute();
+      showToast(`Tema "${p.name}" diterapkan`);
+    }
+
+    async function saveCustomColors() {
+      state.config.themeId = "custom";
+      state.config.colors.primary = document.getElementById("colPrimary").value;
+      state.config.colors.accent = document.getElementById("colAccent").value;
+      state.config.colors.btn = document.getElementById("colBtn").value;
+      state.config.colors.bgLight = document.getElementById("colBgLight").value;
+      state.config.colors.bgDark = document.getElementById("colBgDark").value;
+      state.config.colors.textLight = document.getElementById("colTextLight").value;
+
+      await dbSet("config", state.config);
+      applyThemeAndIdentity();
+      renderCurrentRoute();
+      showToast("Warna kustom berhasil disimpan");
+    }
+
+    async function toggleConfigFlag(key, val) {
+      state.config[key] = val;
+      await dbSet("config", state.config);
+      showToast("Pengaturan tampilan diperbarui");
+    }
+
+    async function setDefaultLayoutMode(mode) {
+      state.config.layoutMode = mode;
+      await dbSet("config", state.config);
+      showToast("Tata letak daftar surah disimpan");
+    }
+
+    async function saveBannerImage() {
+      state.config.heroBannerImage = document.getElementById("cmsBannerImg").value.trim();
+      await dbSet("config", state.config);
+      showToast("Banner hero berhasil diperbarui");
+    }
+
+    /* Qari CRUD */
+    async function saveQariForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById("qariEditId").value;
+      const name = document.getElementById("qariName").value.trim();
+      const origin = document.getElementById("qariOrigin").value.trim();
+      const style = document.getElementById("qariStyle").value.trim() || "Murattal Merdu";
+      const avatar = document.getElementById("qariAvatar").value.trim() || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=059669&color=fff`;
+      const urlTemplate = document.getElementById("qariTemplate").value.trim();
+
+      if (editId) {
+        const idx = state.qaris.findIndex(q => q.id === editId);
+        if (idx > -1) {
+          state.qaris[idx] = { ...state.qaris[idx], name, origin, style, avatar, urlTemplate };
+        }
+      } else {
+        state.qaris.push({
+          id: "qari_" + Date.now(),
+          name, origin, style, avatar, urlTemplate
+        });
+      }
+
+      await dbSet("qaris", state.qaris);
+      populateQariSelects();
+      renderCurrentRoute();
+      showToast("Data Qari berhasil disimpan");
+    }
+
+    function editQari(id) {
+      const q = getQariById(id);
+      if (!q) return;
+      document.getElementById("qariEditId").value = q.id;
+      document.getElementById("qariName").value = q.name;
+      document.getElementById("qariOrigin").value = q.origin;
+      document.getElementById("qariStyle").value = q.style;
+      document.getElementById("qariAvatar").value = q.avatar;
+      document.getElementById("qariTemplate").value = q.urlTemplate;
+    }
+
+    function resetQariForm() {
+      document.getElementById("qariEditId").value = "";
+      document.getElementById("qariName").value = "";
+      document.getElementById("qariOrigin").value = "";
+      document.getElementById("qariStyle").value = "";
+      document.getElementById("qariAvatar").value = "";
+    }
+
+    async function deleteQari(id) {
+      state.qaris = state.qaris.filter(q => q.id !== id);
+      if (state.activeQariId === id) state.activeQariId = state.qaris[0].id;
+      await dbSet("qaris", state.qaris);
+      populateQariSelects();
+      renderCurrentRoute();
+      showToast("Qari dihapus");
+    }
+
+    /* Custom Audio Upload / URL */
+    async function saveCustomSurahAudio(e) {
+      e.preventDefault();
+      const qariId = document.getElementById("customAudioQari").value;
+      const surahNum = document.getElementById("customAudioSurah").value;
+      const fileInput = document.getElementById("customAudioFile");
+      const urlInput = document.getElementById("customAudioUrl").value.trim();
+      const key = `${qariId}_${surahNum}`;
+
+      if (fileInput.files && fileInput.files[0]) {
+        const file = fileInput.files[0];
+        const ok = await saveAudioBlob(key, file, file.name);
+        if (!ok) {
+          showToast("Browser tidak mendukung penyimpanan file besar. Gunakan URL MP3.", "error");
+          return;
+        }
+        state.customAudioMap[key] = { type: "blob", label: file.name };
+        await dbSet("customAudioMap", state.customAudioMap);
+        renderCurrentRoute();
+        showToast("File audio lokal berhasil diunggah & disimpan!");
+      } else if (urlInput) {
+        state.customAudioMap[key] = { type: "url", url: urlInput };
+        await dbSet("customAudioMap", state.customAudioMap);
+        renderCurrentRoute();
+        showToast("URL audio kustom berhasil disimpan!");
+      } else {
+        showToast("Pilih file audio atau masukkan URL MP3 terlebih dahulu.", "error");
+      }
+    }
+
+    async function deleteCustomAudio(key) {
+      delete state.customAudioMap[key];
+      await dbSet("customAudioMap", state.customAudioMap);
+      renderCurrentRoute();
+      showToast("Audio kustom dihapus");
+    }
+
+    /* Surah CRUD */
+    async function saveSurahForm(e) {
+      e.preventDefault();
+      const origNum = document.getElementById("surahEditOriginalNum").value;
+      const num = Number(document.getElementById("sNum").value);
+      const verses = Number(document.getElementById("sVerses").value);
+      const name = document.getElementById("sName").value.trim();
+      const arabic = document.getElementById("sArabic").value.trim();
+      const meaning = document.getElementById("sMeaning").value.trim();
+      const type = document.getElementById("sType").value;
+      const desc = document.getElementById("sDesc").value.trim();
+
+      const obj = { number: num, name, arabic, meaning, verses, type, desc };
+      if (origNum) {
+        const idx = state.surahs.findIndex(s => s.number === Number(origNum));
+        if (idx > -1) state.surahs[idx] = obj;
+      } else {
+        const existIdx = state.surahs.findIndex(s => s.number === num);
+        if (existIdx > -1) state.surahs[existIdx] = obj;
+        else state.surahs.push(obj);
+      }
+      state.surahs.sort((a, b) => a.number - b.number);
+      await dbSet("surahs", state.surahs);
+      renderCurrentRoute();
+      showToast(`Surah ${name} berhasil disimpan`);
+    }
+
+    function editSurahItem(num) {
+      const s = getSurahByNumber(num);
+      if (!s) return;
+      document.getElementById("surahEditOriginalNum").value = s.number;
+      document.getElementById("sNum").value = s.number;
+      document.getElementById("sVerses").value = s.verses;
+      document.getElementById("sName").value = s.name;
+      document.getElementById("sArabic").value = s.arabic;
+      document.getElementById("sMeaning").value = s.meaning;
+      document.getElementById("sType").value = s.type;
+      document.getElementById("sDesc").value = s.desc || "";
+    }
+
+    function resetSurahForm() {
+      document.getElementById("surahEditOriginalNum").value = "";
+      document.getElementById("sNum").value = "";
+      document.getElementById("sVerses").value = "";
+      document.getElementById("sName").value = "";
+      document.getElementById("sArabic").value = "";
+      document.getElementById("sMeaning").value = "";
+      document.getElementById("sDesc").value = "";
+    }
+
+    async function deleteSurahItem(num) {
+      state.surahs = state.surahs.filter(s => s.number !== num);
+      await dbSet("surahs", state.surahs);
+      renderCurrentRoute();
+      showToast("Surah dihapus dari daftar");
+    }
+
+    /* Curated Playlists */
+    async function saveCuratedPlaylist(e) {
+      e.preventDefault();
+      const title = document.getElementById("curTitle").value.trim();
+      const desc = document.getElementById("curDesc").value.trim();
+      const surahs = document.getElementById("curSurahs").value.split(",").map(n => Number(n.trim())).filter(n => n > 0);
+      if (surahs.length === 0) {
+        showToast("Masukkan minimal satu nomor surah valid.", "error");
+        return;
+      }
+      state.curatedPlaylists.push({ id: "cur_" + Date.now(), title, desc, surahs });
+      await dbSet("curatedPlaylists", state.curatedPlaylists);
+      renderCurrentRoute();
+      showToast("Kategori pilihan berhasil ditambahkan");
+    }
+
+    async function deleteCuratedPlaylist(id) {
+      state.curatedPlaylists = state.curatedPlaylists.filter(c => c.id !== id);
+      await dbSet("curatedPlaylists", state.curatedPlaylists);
+      renderCurrentRoute();
+      showToast("Kategori pilihan dihapus");
+    }
+
+    /* Backup, Restore, Reset & Security */
+    function exportBackupJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        config: state.config,
+        surahs: state.surahs,
+        qaris: state.qaris,
+        curatedPlaylists: state.curatedPlaylists,
+        customAudioMap: state.customAudioMap,
+        favorites: state.favorites,
+        userPlaylists: state.userPlaylists
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-${state.config.appName.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("File backup JSON berhasil diunduh");
+    }
+
+    function importBackupJSON(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.config) { state.config = data.config; await dbSet("config", state.config); }
+          if (data.surahs) { state.surahs = data.surahs; await dbSet("surahs", state.surahs); }
+          if (data.qaris) { state.qaris = data.qaris; await dbSet("qaris", state.qaris); }
+          if (data.curatedPlaylists) { state.curatedPlaylists = data.curatedPlaylists; await dbSet("curatedPlaylists", state.curatedPlaylists); }
+          if (data.customAudioMap) { state.customAudioMap = data.customAudioMap; await dbSet("customAudioMap", state.customAudioMap); }
+          if (data.favorites) { state.favorites = data.favorites; await dbSet("favorites", state.favorites); }
+          if (data.userPlaylists) { state.userPlaylists = data.userPlaylists; await dbSet("userPlaylists", state.userPlaylists); }
+
+          applyThemeAndIdentity();
+          populateQariSelects();
+          updateFavoriteBadge();
+          renderCurrentRoute();
+          showToast("Restore database berhasil!");
+        } catch (err) {
+          showToast("File JSON tidak valid atau rusak.", "error");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetAllData() {
+      openConfirmModal(
+        "Reset Semua Data?",
+        "Semua pengaturan tema, nama aplikasi, qari tambahan, dan audio kustom akan dikembalikan ke awal.",
+        async () => {
+          state.config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+          state.surahs = JSON.parse(JSON.stringify(DEFAULT_SURAHS));
+          state.qaris = JSON.parse(JSON.stringify(DEFAULT_QARIS));
+          state.curatedPlaylists = JSON.parse(JSON.stringify(DEFAULT_CURATED_PLAYLISTS));
+          state.customAudioMap = {};
+          await dbSet("config", state.config);
+          await dbSet("surahs", state.surahs);
+          await dbSet("qaris", state.qaris);
+          await dbSet("curatedPlaylists", state.curatedPlaylists);
+          await dbSet("customAudioMap", state.customAudioMap);
+          applyThemeAndIdentity();
+          populateQariSelects();
+          renderCurrentRoute();
+          showToast("Seluruh data berhasil di-reset ke bawaan awal");
+        }
+      );
+    }
+
+    async function updateAdminCredentials(e) {
+      e.preventDefault();
+      state.config.adminCredentials.username = document.getElementById("newAdminUser").value.trim();
+      state.config.adminCredentials.password = document.getElementById("newAdminPass").value.trim();
+      await dbSet("config", state.config);
+      showToast("Username & password admin berhasil diperbarui");
+    }
+
+    /*************************************************************************
+     * 11. UI HELPERS (TOAST & CUSTOM CONFIRM MODAL)
+     *************************************************************************/
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const bg = type === "error" ? "bg-rose-600" : "bg-slate-900 dark:bg-emerald-600";
+      toast.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center justify-between gap-3 pointer-events-auto transition-all`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      const okBtn = document.getElementById("confirmOkBtn");
+      okBtn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      const modal = document.getElementById("confirmModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById("confirmModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
