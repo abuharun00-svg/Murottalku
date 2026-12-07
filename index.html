@@ -593,34 +593,63 @@
     }
 
     async function dbSet(key, value) {
-      try {
-        localStorage.setItem("mk_" + key, JSON.stringify(value));
-      } catch (e) {}
-      if (!dbInstance) return;
-      return new Promise((resolve) => {
-        const tx = dbInstance.transaction("appStore", "readwrite");
-        tx.objectStore("appStore").put({ key, value });
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => resolve(false);
+  try {
+    localStorage.setItem("mk_" + key, JSON.stringify(value));
+  } catch (e) {}
+
+  if (SHARED_CMS_KEYS.includes(key) && FIREBASE_DB_URL.startsWith("http")) {
+    try {
+      await fetch(`${FIREBASE_DB_URL}/${key}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(value)
       });
+    } catch (err) {
+      console.error("Gagal menyimpan ke Firebase:", err);
     }
+  }
+
+  if (!dbInstance) return;
+  return new Promise((resolve) => {
+    const tx = dbInstance.transaction("appStore", "readwrite");
+    tx.objectStore("appStore").put({ key, value });
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => resolve(false);
+  });
+}
 
     async function dbGet(key, fallback) {
-      if (dbInstance) {
-        const res = await new Promise((resolve) => {
-          const tx = dbInstance.transaction("appStore", "readonly");
-          const req = tx.objectStore("appStore").get(key);
-          req.onsuccess = () => resolve(req.result ? req.result.value : undefined);
-          req.onerror = () => resolve(undefined);
-        });
-        if (res !== undefined) return res;
+  if (SHARED_CMS_KEYS.includes(key) && FIREBASE_DB_URL.startsWith("http")) {
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/${key}.json`);
+      if (res.ok) {
+        const remoteData = await res.json();
+        if (remoteData !== null && remoteData !== undefined) {
+          try { localStorage.setItem("mk_" + key, JSON.stringify(remoteData)); } catch (e) {}
+          return remoteData;
+        }
       }
-      try {
-        const ls = localStorage.getItem("mk_" + key);
-        if (ls) return JSON.parse(ls);
-      } catch (e) {}
-      return fallback;
+    } catch (err) {
+      console.warn("Menggunakan cache lokal karena gagal terhubung ke Firebase:", err);
     }
+  }
+
+  if (dbInstance) {
+    const res = await new Promise((resolve) => {
+      const tx = dbInstance.transaction("appStore", "readonly");
+      const req = tx.objectStore("appStore").get(key);
+      req.onsuccess = () => resolve(req.result ? req.result.value : undefined);
+      req.onerror = () => resolve(undefined);
+    });
+    if (res !== undefined) return res;
+  }
+
+  try {
+    const ls = localStorage.getItem("mk_" + key);
+    if (ls) return JSON.parse(ls);
+  } catch (e) {}
+  return fallback;
+}
 
     async function saveAudioBlob(id, blob, fileName) {
       if (!dbInstance) return false;
@@ -1814,6 +1843,11 @@
                 Masuk ke Dashboard Admin
               </button>
             </form>
+
+            
+              <strong>Info Akun Default:</strong><br/>
+              Username: <code class="font-bold">${state.config.adminCredentials.username}</code> | Password: <code class="font-bold">${state.config.adminCredentials.password}</code>
+            </div>
           </div>
         `;
       }
@@ -2639,7 +2673,7 @@
         userPlaylists: state.userPlaylists
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
+      const FIREBASE_DB_URL = "https://console.firebase.google.com/project/murottalku-e433a/database/murottalku-e433a-default-rtdb/data/~2F?hl=id.firebasedatabase.app";
       const a = document.createElement("a");
       a.href = url;
       a.download = `backup-${state.config.appName.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}.json`;
